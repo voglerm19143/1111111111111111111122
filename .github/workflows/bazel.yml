@@ -187,14 +187,20 @@ jobs:
         if: ${{ always() && inputs.artifact-name != 'ignore-artifacts' }}
         run: |
           git diff > changes.patch
+      - name: "Collect test logs"
+        if: failure()
+        run: |
+          mkdir -p test-logs
+          cp -r bazel-testlogs/* test-logs/ || true
+        shell: bash
       - name: "Upload test logs"
         if: failure()
         uses: actions/upload-artifact@v5
         with:
           name: test-logs-${{ inputs.os }}-${{ inputs.name }}-${{ inputs.browser }}
           retention-days: 7
-          path: |
-            **/*.log
+          path: test-logs/**/*.log
+          if-no-files-found: ignore
       - name: "Upload changes"
         if: ${{ always() && inputs.artifact-name != 'ignore-artifacts' }}
         uses: actions/upload-artifact@v4
