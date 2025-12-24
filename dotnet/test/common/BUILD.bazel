@@ -57,15 +57,9 @@ csharp_library(
     ],
 )
 
-# copy_file(
-#     name = "manager-macos",
-#     src = "//common/manager:selenium-manager-macos",
-#     out = "manager/macos/selenium-manager",
-# )
-
 dotnet_nunit_test_suite(
     name = "AllTests",
-    size = "small",
+    size = "large",
     srcs = glob([
         "**/*Test.cs",
         "**/*Tests.cs",
