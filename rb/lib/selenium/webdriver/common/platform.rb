@@ -17,6 +17,7 @@
 # specific language governing permissions and limitations
 # under the License.
 
+require 'pathname'
 require 'rbconfig'
 require 'socket'
 
@@ -119,11 +120,18 @@ module Selenium
       end
 
       def unix_path(path)
-        path.tr(File::ALT_SEPARATOR, File::SEPARATOR)
+        File::ALT_SEPARATOR.nil? ? path : path.tr(File::ALT_SEPARATOR, File::SEPARATOR)
       end
 
       def windows_path(path)
         path.tr(File::SEPARATOR, File::ALT_SEPARATOR)
+      end
+
+      def includes_path?(path, root)
+        path_name = unix_path(path)
+        root_name = unix_path(root)
+        WebDriver.logger.debug("Checking if #{path_name} includes #{root_name}", id: :platform)
+        unix_path(path).include?("/#{unix_path(root)}/")
       end
 
       def make_writable(file)

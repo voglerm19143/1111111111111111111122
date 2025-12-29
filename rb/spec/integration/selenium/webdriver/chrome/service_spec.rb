@@ -27,16 +27,22 @@ module Selenium
                 exclusive: [{bidi: false, reason: 'Not yet implemented with BiDi'}, {browser: :chrome}]} do
         let(:service) { described_class.new }
         let(:service_manager) { service.launch }
+        let(:cache_dir) { ENV['SE_CACHE'] || File.join('.cache', 'selenium') }
 
         after { service_manager.stop }
 
-        it 'auto uses chromedriver' do
-          service.executable_path = DriverFinder.new(Options.new, described_class.new).driver_path
+        it 'selenium manager gets browser and driver', exclusive: {manager: true} do
+          driver_finder = DriverFinder.new(Options.new, service)
+          driver_path = driver_finder.driver_path
+          browser_path = driver_finder.browser_path
 
-          expect(service_manager.uri).to be_a(URI)
-        end
+          expect { Platform.assert_executable(driver_path) }.not_to raise_error
+          expect { Platform.assert_executable(browser_path) }.not_to raise_error
+          expect(Platform.includes_path?(browser_path, cache_dir)).to be(true)
+          expect(Platform.includes_path?(driver_path, cache_dir)).to be(true)
 
-        it 'can be started outside driver' do
+          service.executable_path = driver_path
+
           expect(service_manager.uri).to be_a(URI)
         end
       end

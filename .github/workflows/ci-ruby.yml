@@ -84,26 +84,23 @@ jobs:
         //rb/spec/...
 
   integration-tests-local:
-    name: Local Tests
+    name: Integration Tests
     needs: build
     uses: ./.github/workflows/bazel.yml
     strategy:
       fail-fast: false
       matrix:
-        browser:
-          - chrome
-          - edge
-          - firefox
-        os:
-          - windows
-          - macos
-        exclude:
-          - browser: edge
+        browser: ['chrome', 'edge', 'firefox']
+        os: ['windows']
+        include:
+          - browser: edge-remote
             os: macos
+            java-version: 17
     with:
-      name: Local Tests (${{ matrix.browser }}, ${{ matrix.os }})
+      name: Integration (${{ matrix.browser }}, ${{ matrix.os }})
       browser: ${{ matrix.browser }}
       cache-key: rb-${{ matrix.browser }}-${{ matrix.os }}-test
+      java-version: ${{ matrix.java-version }}
       os: ${{ matrix.os }}
       run: >
         bazel test
@@ -115,28 +112,30 @@ jobs:
         --test_tag_filters ${{ matrix.browser }}
         //rb/spec/...
 
-  integration-tests-remote:
-    name: Remote Tests
+  selenium-manager-tests:
+    name: Selenium Manager Tests
     needs: build
     uses: ./.github/workflows/bazel.yml
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - browser: edge
-            os: macos
+        os:
+          - windows
+          - macos
+          - ubuntu
     with:
-      name: Remote Tests (${{ matrix.browser }}, ${{ matrix.os }})
-      browser: ${{ matrix.browser }}
-      cache-key: rb-remote-${{ matrix.browser }}-${{ matrix.os }}-test
+      name: Manager Tests (${{ matrix.os }})
+      cache-key: rb-manager-${{ matrix.os }}-test
       os: ${{ matrix.os }}
-      java-version: 17
       run: >
         bazel test
         --keep_going
         --build_tests_only
         --flaky_test_attempts 3
         --local_test_jobs 1
-        --test_size_filters large
-        --test_tag_filters ${{ matrix.browser }}-remote
+        --test_size_filters medium
+        --pin_browsers=false
+        --test_tag_filters="manager,-safari,-ie"
+        --test_env=SE_FORCE_BROWSER_DOWNLOAD=true
+        --test_env=SE_SKIP_DRIVER_IN_PATH=true
         //rb/spec/...
