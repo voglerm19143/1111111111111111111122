@@ -26,10 +26,7 @@ public static class PermissionsBiDiExtensions
 {
     public static PermissionsModule AsPermissions(this BiDi bidi)
     {
-        if (bidi is null)
-        {
-            throw new ArgumentNullException(nameof(bidi));
-        }
+        ArgumentNullException.ThrowIfNull(bidi);
 
         return bidi.AsModule<PermissionsModule>();
     }

@@ -26,7 +26,7 @@ public static class WebDriverExtensions
 {
     public static async Task<BiDi> AsBiDiAsync(this IWebDriver webDriver, BiDiOptions? options = null)
     {
-        if (webDriver is null) throw new ArgumentNullException(nameof(webDriver));
+        ArgumentNullException.ThrowIfNull(webDriver);
 
         string? webSocketUrl = null;
 
