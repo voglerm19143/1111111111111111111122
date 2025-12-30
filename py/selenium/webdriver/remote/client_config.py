@@ -77,7 +77,7 @@ class ClientConfig:
 
     def __init__(
         self,
-        remote_server_addr: str,
+        remote_server_addr: str | None = None,
         keep_alive: bool | None = True,
         proxy: Proxy | None = Proxy(raw={"proxyType": ProxyType.SYSTEM}),
         ignore_certificates: bool | None = False,

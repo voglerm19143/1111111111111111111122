@@ -16,11 +16,15 @@
 # under the License.
 
 
+from typing import Optional
+
 from selenium.webdriver.chromium.options import ChromiumOptions
 from selenium.webdriver.chromium.remote_connection import ChromiumRemoteConnection
 from selenium.webdriver.chromium.service import ChromiumService
 from selenium.webdriver.common.driver_finder import DriverFinder
+from selenium.webdriver.common.utils import normalize_local_driver_config
 from selenium.webdriver.common.webdriver import LocalWebDriver
+from selenium.webdriver.remote.client_config import ClientConfig
 from selenium.webdriver.remote.command import Command
 
 
@@ -34,6 +38,7 @@ class ChromiumDriver(LocalWebDriver):
         options: ChromiumOptions | None = None,
         service: ChromiumService | None = None,
         keep_alive: bool = True,
+        client_config: Optional[ClientConfig] = None,
     ) -> None:
         """Create a new WebDriver instance, start the service, and create new ChromiumDriver instance.
 
@@ -43,6 +48,9 @@ class ChromiumDriver(LocalWebDriver):
             options: This takes an instance of ChromiumOptions.
             service: Service object for handling the browser driver if you need to pass extra details.
             keep_alive: Whether to configure ChromiumRemoteConnection to use HTTP keep-alive.
+                This parameter is ignored if client_config is provided.
+            client_config: ClientConfig instance for advanced HTTP/WebSocket configuration.
+                If provided, takes precedence over individual parameters like keep_alive.
         """
         self.service = service if service else ChromiumService()
         options = options if options else ChromiumOptions()
@@ -55,12 +63,17 @@ class ChromiumDriver(LocalWebDriver):
         self.service.path = self.service.env_path() or finder.get_driver_path()
         self.service.start()
 
+        client_config = normalize_local_driver_config(
+            self.service.service_url, user_config=client_config, keep_alive=keep_alive, timeout=120
+        )
+
         executor = ChromiumRemoteConnection(
             remote_server_addr=self.service.service_url,
             browser_name=browser_name,
             vendor_prefix=vendor_prefix,
             keep_alive=keep_alive,
             ignore_proxy=options._ignore_local_proxy,
+            client_config=client_config,
         )
 
         try:
