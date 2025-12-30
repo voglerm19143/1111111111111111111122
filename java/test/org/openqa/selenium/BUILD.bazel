@@ -21,6 +21,10 @@ SMALL_TESTS = [
     "print/PageSizeTest.java",
 ]
 
+SMOKE_TESTS = [
+    "ElementFindingTest.java",
+]
+
 java_test_suite(
     name = "SmallTests",
     size = "small",
@@ -59,7 +63,7 @@ java_selenium_test_suite(
     size = "large",
     srcs = glob(
         ["*Test.java"],
-        exclude = SMALL_TESTS,
+        exclude = SMALL_TESTS + SMOKE_TESTS,
     ),
     env_inherit = [
         "DISPLAY",
@@ -67,6 +71,46 @@ java_selenium_test_suite(
     javacopts = [
         "--release",
         TOOLS_JAVA_VERSION,
+    ],
+    deps = [
+        ":helpers",
+        "//java/src/org/openqa/selenium/grid/config",
+        "//java/src/org/openqa/selenium/netty/server",
+        "//java/src/org/openqa/selenium/remote",
+        "//java/src/org/openqa/selenium/support",
+        "//java/test/org/openqa/selenium/build",
+        "//java/test/org/openqa/selenium/environment",
+        "//java/test/org/openqa/selenium/netty/server:test-server",
+        "//java/test/org/openqa/selenium/testing:annotations",
+        "//java/test/org/openqa/selenium/testing:test-base",
+        "//java/test/org/openqa/selenium/testing/drivers",
+        artifact("com.google.guava:guava"),
+        artifact("io.netty:netty-codec-http"),
+        artifact("io.netty:netty-transport"),
+        artifact("org.junit.jupiter:junit-jupiter-api"),
+        artifact("org.assertj:assertj-core"),
+    ] + JUNIT5_DEPS,
+)
+
+java_selenium_test_suite(
+    name = "smoke-tests",
+    size = "large",
+    srcs = SMOKE_TESTS,
+    browsers = [
+        "chrome",
+        "firefox",
+        "edge",
+    ],
+    env_inherit = [
+        "DISPLAY",
+    ],
+    javacopts = [
+        "--release",
+        TOOLS_JAVA_VERSION,
+    ],
+    tags = [
+        "selenium-remote",
+        "smoke",
     ],
     deps = [
         ":helpers",
