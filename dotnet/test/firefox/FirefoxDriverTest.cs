@@ -372,9 +372,16 @@ public class FirefoxDriverTest : DriverTestFixture
 
     private string GetPath(string name)
     {
-        string sCurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
-        string sFile = Path.Combine(sCurrentDirectory, "../../../../common/extensions/" + name);
-        return Path.GetFullPath(sFile);
+        try
+        {
+            return Bazel.Runfiles.Create().Rlocation($"_main/common/extensions/{name}");
+        }
+        catch (FileNotFoundException)
+        {
+            string sCurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string sFile = Path.Combine(sCurrentDirectory, "../../../../common/extensions/" + name);
+            return Path.GetFullPath(sFile);
+        }
     }
 
     private static bool PlatformHasNativeEvents()
