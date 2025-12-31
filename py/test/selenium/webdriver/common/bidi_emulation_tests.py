@@ -117,6 +117,7 @@ def test_emulation_initialized(driver):
     assert isinstance(driver.emulation, Emulation)
 
 
+@pytest.mark.xfail_firefox(reason="Firefox BiDi geolocation override does not work with contexts parameter")
 def test_set_geolocation_override_with_coordinates_in_context(driver, pages):
     context_id = driver.current_window_handle
     pages.load("blank.html")
