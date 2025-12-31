@@ -452,7 +452,7 @@ public class HttpCommandExecutor : ICommandExecutor
 #else
                 var requestContent = await request.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
-                requestLogMessageBuilder.AppendFormat("{0}{1}", Environment.NewLine, requestContent);
+                requestLogMessageBuilder.AppendFormat("{0}{1}", Environment.NewLine, Truncate(requestContent));
             }
 
             _logger.Trace(requestLogMessageBuilder.ToString());
@@ -463,7 +463,7 @@ public class HttpCommandExecutor : ICommandExecutor
 
             responseLogMessageBuilder.AppendFormat("<< {0} {1}", (int)response.StatusCode, response.ReasonPhrase);
 
-            if (!response.IsSuccessStatusCode && response.Content != null)
+            if (response.Content != null)
             {
 #if NET8_0_OR_GREATER
                 var responseContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
@@ -471,12 +471,19 @@ public class HttpCommandExecutor : ICommandExecutor
                 var responseContent = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
 
-                responseLogMessageBuilder.AppendFormat("{0}{1}", Environment.NewLine, responseContent);
+                responseLogMessageBuilder.AppendFormat("{0}{1}", Environment.NewLine, Truncate(responseContent));
             }
 
             _logger.Trace(responseLogMessageBuilder.ToString());
 
             return response;
+        }
+
+        private static string Truncate(string content, int maxLength = 100)
+        {
+            return content.Length > maxLength
+                ? string.Concat(content.AsSpan(0, maxLength), "...")
+                : content;
         }
     }
 }
