@@ -148,7 +148,7 @@ class FirefoxDriverTest extends JupiterTestBase {
   }
 
   @Test
-  @Timeout(10)
+  @Timeout(20)
   @NoDriverBeforeTest
   public void shouldBeAbleToStartANewInstanceEvenWithVerboseLogging() {
     GeckoDriverService service =

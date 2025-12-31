@@ -170,6 +170,9 @@ class OutOfProcessSeleniumServer {
       Runfiles.Preloaded runfiles = Runfiles.preload();
       String location =
           runfiles.unmapped().rlocation("_main/java/src/org/openqa/selenium/grid/selenium_server");
+      if (Platform.getCurrent().is(Platform.WINDOWS)) {
+        location += ".exe";
+      }
       System.err.println("Location found is: " + location);
       Path path = Paths.get(location);
       if (Files.exists(path)) {
