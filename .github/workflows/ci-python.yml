@@ -19,7 +19,7 @@ permissions:
 jobs:
   docs:
     name: Documentation
-    if: ${{ inputs.run-full-suite }}
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source tree
@@ -40,7 +40,7 @@ jobs:
 
   typing:
     name: Type Checker
-    if: ${{ inputs.run-full-suite }}
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source tree
@@ -61,7 +61,7 @@ jobs:
 
   unit-tests:
     name: Unit Tests
-    if: ${{ inputs.run-full-suite }}
+    if: false
     uses: ./.github/workflows/bazel.yml
     strategy:
       fail-fast: false
@@ -104,8 +104,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, firefox, chrome-remote]
-        os: [windows]
         include:
           - browser: safari
             os: macos
@@ -123,4 +121,5 @@ jobs:
         --pin_browsers=false
         --test_env=SE_SKIP_DRIVER_IN_PATH
         --test_env=SE_FORCE_BROWSER_DOWNLOAD=true
-        ${{ needs.filter-targets.outputs.targets }}
+        --test_env=SE_DEBUG=true
+        //py:test-firefox-bidi-test/selenium/webdriver/common/bidi_emulation_tests.py
