@@ -142,6 +142,7 @@ public class WebElementTest : DriverTestFixture
         IWebElement submit = driver.FindElement(By.Id("submittingButton"));
         submit.Submit();
 
+        System.Threading.Thread.Sleep(5000); // TODO: temp debug - remove
         Assert.That(driver.Url, Does.StartWith(resultPage));
     }
 

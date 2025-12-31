@@ -374,7 +374,9 @@ public class FirefoxDriverTest : DriverTestFixture
     {
         try
         {
-            return Bazel.Runfiles.Create().Rlocation($"_main/common/extensions/{name}");
+            // For directories, locate a file inside and get parent (runfiles manifest only lists files)
+            string path = Bazel.Runfiles.Create().Rlocation($"_main/common/extensions/{name}/manifest.json");
+            return Path.GetDirectoryName(path);
         }
         catch (FileNotFoundException)
         {
