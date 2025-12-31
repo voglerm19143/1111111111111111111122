@@ -1,0 +1,10 @@
+# This is for the newer jetbrains maintained plugin: https://plugins.jetbrains.com/plugin/22977-bazel
+
+directories:
+  # Add the directories you want added as source here
+  # Loads all directories by default except do not want to sync remote-build locally
+  .
+  -common/remote-build
+
+# Automatically includes all relevant targets under the 'directories' above
+derive_targets_from_directories: true
