@@ -20,7 +20,7 @@ import os
 
 # Enable debug logging if SE_DEBUG environment variable is set
 if os.environ.get("SE_DEBUG"):
-    logging.getLogger("selenium").setLevel(logging.DEBUG)
+    logging.getLogger("selenium").setLevel(logging.WARNING)
     if not logging.getLogger("selenium").handlers:
         logging.getLogger("selenium").addHandler(logging.StreamHandler())
 

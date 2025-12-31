@@ -147,7 +147,4 @@ class SeleniumManager:
     @staticmethod
     def _process_logs(log_items: list[dict]):
         for item in log_items:
-            if item["level"] == "WARN":
-                logger.warning(item["message"])
-            elif item["level"] in ["DEBUG", "INFO"]:
-                logger.debug(item["message"])
+            logger.warning(item["message"])
