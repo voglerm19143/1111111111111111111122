@@ -59,6 +59,7 @@ import org.openqa.selenium.testing.JupiterTestBase;
 import org.openqa.selenium.testing.NeedsFreshDriver;
 import org.openqa.selenium.testing.NoDriverAfterTest;
 import org.openqa.selenium.testing.NoDriverBeforeTest;
+import org.openqa.selenium.testing.NotWorkingInRemoteBazelBuilds;
 import org.openqa.selenium.testing.drivers.WebDriverBuilder;
 
 class FirefoxDriverTest extends JupiterTestBase {
@@ -198,6 +199,7 @@ class FirefoxDriverTest extends JupiterTestBase {
 
   // See https://github.com/SeleniumHQ/selenium-google-code-issue-archive/issues/1774
   @Test
+  @NotWorkingInRemoteBazelBuilds(FIREFOX)
   void canStartFirefoxDriverWithSubclassOfFirefoxProfile() {
     new WebDriverBuilder().get(new FirefoxOptions().setProfile(new CustomFirefoxProfile())).quit();
     new WebDriverBuilder().get(new FirefoxOptions().setProfile(new FirefoxProfile() {})).quit();
