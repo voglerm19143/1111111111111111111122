@@ -348,13 +348,18 @@ def driver(request):
         marker = request.node.get_closest_marker("xfail_remote")
     if marker is not None:
         kwargs = dict(marker.kwargs)
-        if "run" in kwargs:
-            if not kwargs["run"]:
-                pytest.skip()
-                yield
-                return
-        kwargs.pop("raises", None)
-        pytest.xfail(**kwargs)
+        # Support condition kwarg - if condition is False, skip the xfail
+        condition = kwargs.pop("condition", True)
+        if callable(condition):
+            condition = condition()
+        if condition:
+            if "run" in kwargs:
+                if not kwargs["run"]:
+                    pytest.skip()
+                    yield
+                    return
+            kwargs.pop("raises", None)
+            pytest.xfail(**kwargs)
 
     # For BiDi tests, only restart driver when explicitly marked as needing fresh driver.
     # Tests marked with @pytest.mark.needs_fresh_driver get full driver restart for test isolation.
