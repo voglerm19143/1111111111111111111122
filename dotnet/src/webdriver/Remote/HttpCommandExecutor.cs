@@ -482,7 +482,7 @@ public class HttpCommandExecutor : ICommandExecutor
         private static string Truncate(string content, int maxLength = 100)
         {
             return content.Length > maxLength
-                ? string.Concat(content.AsSpan(0, maxLength), "...")
+                ? content.Substring(0, maxLength) + "..."
                 : content;
         }
     }
