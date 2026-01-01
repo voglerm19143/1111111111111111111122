@@ -119,6 +119,17 @@ def _get_category_tags(src):
             return tags
     return ["classic"]
 
+def _browser_variant_name(test_name, browser, category_tags):
+    if "bidi" in category_tags:
+        return "%s-%s-bidi" % (test_name, browser)
+    return "%s-%s" % (test_name, browser)
+
+def _browser_variant_tags(browser, category_tags):
+    tags = category_tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"]
+    if "bidi" in category_tags:
+        tags = tags + ["%s-bidi" % browser]
+    return tags
+
 _NUNIT_ARGS = [
     "--workers=1",  # Bazel tests share a single driver instance; prevent NUnit parallelism
 ]
@@ -167,7 +178,9 @@ def dotnet_nunit_test_suite(
             tests.append(test_name)
         else:
             for browser in browsers:
-                browser_test_name = "%s-%s" % (test_name, browser)
+                if "bidi" in category_tags and browser == "ie":
+                    continue
+                browser_test_name = _browser_variant_name(test_name, browser, category_tags)
 
                 if browser == default_browser:
                     native.test_suite(
@@ -182,7 +195,7 @@ def dotnet_nunit_test_suite(
                     target_frameworks = target_frameworks,
                     args = _NUNIT_ARGS + _BROWSERS[browser]["args"] + _HEADLESS_ARGS,
                     data = data + _BROWSERS[browser]["data"],
-                    tags = tags + category_tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"],
+                    tags = tags + _browser_variant_tags(browser, category_tags),
                     size = size,
                     **kwargs
                 )
