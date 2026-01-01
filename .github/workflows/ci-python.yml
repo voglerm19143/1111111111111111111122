@@ -104,13 +104,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, firefox, chrome-remote]
+        browser: [chrome, firefox]
+        feature: [local, bidi]
         os: [windows]
         include:
+          - browser: chrome
+            feature: remote
+            os: windows
           - browser: safari
+            feature: local
             os: macos
     with:
-      name: Browser Tests (${{ matrix.browser }}, ${{ matrix.os }})
+      name: Browser Tests (${{ matrix.browser }}, ${{ matrix.feature }}, ${{ matrix.os }})
       browser: ${{ matrix.browser }}
       os: ${{ matrix.os }}
       run: >
@@ -119,7 +124,8 @@ jobs:
         --build_tests_only
         --flaky_test_attempts 3
         --local_test_jobs 1
-        --test_tag_filters=${{ matrix.browser }}
+        --test_tag_filters=${{ matrix.browser }},${{ matrix.feature }}
+        --test_size_filters=large
         --pin_browsers=false
         --test_env=SE_SKIP_DRIVER_IN_PATH
         --test_env=SE_FORCE_BROWSER_DOWNLOAD=true
