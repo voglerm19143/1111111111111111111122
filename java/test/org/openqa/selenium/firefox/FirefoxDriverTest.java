@@ -199,7 +199,6 @@ class FirefoxDriverTest extends JupiterTestBase {
 
   // See https://github.com/SeleniumHQ/selenium-google-code-issue-archive/issues/1774
   @Test
-  @NotWorkingInRemoteBazelBuilds(FIREFOX)
   void canStartFirefoxDriverWithSubclassOfFirefoxProfile() {
     new WebDriverBuilder().get(new FirefoxOptions().setProfile(new CustomFirefoxProfile())).quit();
     new WebDriverBuilder().get(new FirefoxOptions().setProfile(new FirefoxProfile() {})).quit();
