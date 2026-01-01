@@ -48,10 +48,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows, macos]
+        browser: [chrome, firefox, edge]
+        run_type: [local, remote]
     with:
-      name: Browser Tests (${{ matrix.os }})
+      name: Browser Tests (${{ matrix.os }} - ${{ matrix.browser }} - ${{ matrix.run_type }})
       os: ${{ matrix.os }}
-      browser: true
+      browser: ${{ matrix.browser }}
       run: >
         bazel test
         --keep_going
@@ -59,7 +61,7 @@ jobs:
         --flaky_test_attempts 3
         --local_test_jobs 1
         --test_size_filters=large
-        --test_tag_filters="-safari,-ie"
+        --test_tag_filters=${{ matrix.browser }},${{ matrix.run_type == 'remote' && 'remote-browser' || '-remote-browser' }}
         --pin_browsers=false
         --test_env=SE_FORCE_BROWSER_DOWNLOAD=true
         --test_env=SE_SKIP_DRIVER_IN_PATH=true
