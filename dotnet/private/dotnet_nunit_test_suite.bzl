@@ -125,10 +125,9 @@ def _browser_variant_name(test_name, browser, category_tags):
     return "%s-%s" % (test_name, browser)
 
 def _browser_variant_tags(browser, category_tags):
-    tags = category_tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"]
     if "bidi" in category_tags:
-        tags = tags + ["%s-bidi" % browser]
-    return tags
+        return category_tags + COMMON_TAGS + _BROWSERS[browser]["tags"] + ["%s-bidi" % browser]
+    return category_tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"]
 
 _NUNIT_ARGS = [
     "--workers=1",  # Bazel tests share a single driver instance; prevent NUnit parallelism
