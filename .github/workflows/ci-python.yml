@@ -130,7 +130,7 @@ jobs:
         --test_size_filters=large
         --pin_browsers=false
         --test_output=streamed
-        --test_args=-s
+        --test_args="-s"
         --test_env=SE_DEBUG=true
         --test_env=SE_SKIP_DRIVER_IN_PATH
         --test_env=SE_FORCE_BROWSER_DOWNLOAD=true
