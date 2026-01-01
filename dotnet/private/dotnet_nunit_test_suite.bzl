@@ -101,11 +101,23 @@ _HEADLESS_ARGS = select({
     "//conditions:default": [],
 })
 
+# Maps path prefixes to category tags for test sharding
+_CATEGORY_TAGS = {
+    "BiDi/": ["bidi"],
+}
+
 def _is_test(src, test_suffixes):
     for suffix in test_suffixes:
         if src.endswith(suffix):
             return True
     return False
+
+def _get_category_tags(src):
+    """Returns category tags based on the test file path."""
+    for prefix, tags in _CATEGORY_TAGS.items():
+        if prefix in src:
+            return tags
+    return ["classic"]
 
 _NUNIT_ARGS = [
     "--workers=1",  # Bazel tests share a single driver instance; prevent NUnit parallelism
@@ -139,6 +151,8 @@ def dotnet_nunit_test_suite(
         suffix = src.rfind(".")
         test_name = src[:suffix]
 
+        category_tags = _get_category_tags(src)
+
         if not browsers or not len(browsers):
             csharp_test(
                 name = test_name,
@@ -146,7 +160,7 @@ def dotnet_nunit_test_suite(
                 deps = deps + extra_deps,
                 target_frameworks = target_frameworks,
                 data = data,
-                tags = tags,
+                tags = tags + category_tags,
                 size = size,
                 **kwargs
             )
@@ -168,7 +182,7 @@ def dotnet_nunit_test_suite(
                     target_frameworks = target_frameworks,
                     args = _NUNIT_ARGS + _BROWSERS[browser]["args"] + _HEADLESS_ARGS,
                     data = data + _BROWSERS[browser]["data"],
-                    tags = tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"],
+                    tags = tags + category_tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"],
                     size = size,
                     **kwargs
                 )

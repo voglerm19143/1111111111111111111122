@@ -33,11 +33,11 @@ internal sealed record InstallParameters(ExtensionData ExtensionData) : Paramete
 [JsonDerivedType(typeof(ExtensionPath), "path")]
 public abstract record ExtensionData;
 
-public sealed record ExtensionArchivePath(string Path) : ExtensionData;
+public sealed record ExtensionArchivePath([property: JsonPropertyName("path")] string Path) : ExtensionData;
 
-public sealed record ExtensionBase64Encoded(ReadOnlyMemory<byte> Value) : ExtensionData;
+public sealed record ExtensionBase64Encoded([property: JsonPropertyName("value")] ReadOnlyMemory<byte> Value) : ExtensionData;
 
-public sealed record ExtensionPath(string Path) : ExtensionData;
+public sealed record ExtensionPath([property: JsonPropertyName("path")] string Path) : ExtensionData;
 
 public sealed class InstallOptions : CommandOptions;
 
