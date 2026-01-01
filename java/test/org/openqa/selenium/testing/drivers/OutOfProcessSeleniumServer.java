@@ -130,7 +130,8 @@ class OutOfProcessSeleniumServer {
     try {
       URL url = new URL(baseUrl + "/status");
       LOG.info("Waiting for server status on URL " + url);
-      new UrlChecker().waitUntilAvailable(30, SECONDS, url);
+      long timeoutSeconds = !driverProvided ? 60 : 10;
+      new UrlChecker().waitUntilAvailable(timeoutSeconds, SECONDS, url);
       LOG.info("Server is ready");
     } catch (UrlChecker.TimeoutException e) {
       LOG.severe("Server failed to start: " + e.getMessage());
