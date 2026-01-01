@@ -63,7 +63,7 @@ test.suite(function (env) {
       })
 
       // Firefox does not capture JS error console log messages.
-      test.ignore(env.browsers(Browser.FIREFOX, 'legacy-firefox')).it('can be turned down', async function () {
+      test.ignore(env.browsers(Browser.FIREFOX)).it('can be turned down', async function () {
         var prefs = new logging.Preferences()
         prefs.setLevel(logging.Type.BROWSER, logging.Level.SEVERE)
 
@@ -91,7 +91,7 @@ test.suite(function (env) {
       })
 
       // Firefox does not capture JS error console log messages.
-      test.ignore(env.browsers(Browser.FIREFOX, 'legacy-firefox')).it('can be made verbose', async function () {
+      test.ignore(env.browsers(Browser.FIREFOX)).it('can be made verbose', async function () {
         var prefs = new logging.Preferences()
         prefs.setLevel(logging.Type.BROWSER, logging.Level.DEBUG)
 
@@ -128,7 +128,7 @@ test.suite(function (env) {
 
       // Firefox does not capture JS error console log messages.
       test
-        .ignore(env.browsers(Browser.FIREFOX, 'legacy-firefox'))
+        .ignore(env.browsers(Browser.FIREFOX))
         .it('clears records after retrieval', async function () {
           var prefs = new logging.Preferences()
           prefs.setLevel(logging.Type.BROWSER, logging.Level.DEBUG)
