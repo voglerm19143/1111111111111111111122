@@ -504,9 +504,9 @@ BROWSER_TESTS = {
         data = BROWSERS[browser]["data"],
         env_inherit = ["DISPLAY"],
         tags = [
-            "bidi",
+            "%s-bidi" % browser,
             "no-sandbox",
-        ] + BROWSERS[browser]["tags"],
+        ] + [tag for tag in BROWSERS[browser]["tags"] if tag != browser],
         deps = [
             ":init-tree",
             ":selenium",
