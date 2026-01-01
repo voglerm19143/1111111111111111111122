@@ -333,6 +333,7 @@ public class FirefoxDriverTest : DriverTestFixture
     }
 
     [Test]
+    [IgnorePlatform("windows", "Signed directory add-on install fails on Windows (ERROR_CORRUPT_FILE).")]
     public void ShouldInstallAndUninstallSignedDirAddon()
     {
         FirefoxDriver firefoxDriver = driver as FirefoxDriver;
