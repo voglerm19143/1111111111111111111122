@@ -156,7 +156,7 @@ class StressTest {
                         .build();
                 driver.get(appServer.getUrl().toString());
                 try {
-                  Thread.sleep(11000);
+                  Thread.sleep(16000);
                 } catch (InterruptedException ex) {
                   Thread.currentThread().interrupt();
                   throw new RuntimeException(ex);
