@@ -19,8 +19,8 @@ package org.openqa.selenium.bidi.input;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.openqa.selenium.testing.drivers.Browser.*;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.openqa.selenium.testing.drivers.Browser.*;
 
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
