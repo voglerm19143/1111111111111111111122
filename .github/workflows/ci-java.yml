@@ -48,8 +48,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows, macos]
-        browser: [chrome, firefox, edge]
-        run_type: [local, remote]
+        browser: [chrome, firefox-beta, edge]
+        run_type: [driver, grid]
     with:
       name: Browser Tests (${{ matrix.os }} - ${{ matrix.browser }} - ${{ matrix.run_type }})
       os: ${{ matrix.os }}
@@ -61,7 +61,7 @@ jobs:
         --flaky_test_attempts 3
         --local_test_jobs 1
         --test_size_filters=large
-        --test_tag_filters="${{ matrix.run_type == 'remote' && format('{0}-remote', matrix.browser) || format('{0},-remote-browser', matrix.browser) }}"
+        --test_tag_filters="${{ matrix.run_type == 'grid' && format('{0}-remote', matrix.browser) || format('{0},-remote-browser', matrix.browser) }}"
         --pin_browsers=false
         --test_env=SE_FORCE_BROWSER_DOWNLOAD=true
         --test_env=SE_SKIP_DRIVER_IN_PATH=true

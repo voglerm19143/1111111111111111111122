@@ -30,7 +30,10 @@ java_selenium_test_suite(
     name = "LargeTests",
     size = "large",
     srcs = MEDIUM_TESTS,
-    browsers = ["firefox"],
+    browsers = [
+        "firefox",
+        "firefox-beta",
+    ],
     deps = [
         "//java/src/org/openqa/selenium/remote",
         "//java/src/org/openqa/selenium/support",

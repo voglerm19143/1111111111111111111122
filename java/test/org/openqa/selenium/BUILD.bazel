@@ -98,7 +98,7 @@ java_selenium_test_suite(
     srcs = SMOKE_TESTS,
     browsers = [
         "chrome",
-        "firefox",
+        "firefox-beta",
         "edge",
     ],
     env_inherit = [
