@@ -242,9 +242,19 @@ class WindowTest extends JupiterTestBase {
   }
 
   private ExpectedCondition<Boolean> windowSizeEqual(final Dimension size) {
-    return driver -> {
-      Dimension newSize = driver.manage().window().getSize();
-      return newSize.height == size.height && newSize.width == size.width;
+    return new ExpectedCondition<>() {
+      private Dimension last;
+
+      @Override
+      public Boolean apply(WebDriver driver) {
+        last = driver.manage().window().getSize();
+        return last.height == size.height && last.width == size.width;
+      }
+
+      @Override
+      public String toString() {
+        return String.format("window size to be %s but was %s", size, last);
+      }
     };
   }
 }
