@@ -111,6 +111,7 @@ class WindowTest extends JupiterTestBase {
       wait.until($ -> window.getPosition().y == targetPosition.y);
     } finally {
       window.setSize(originalSize);
+      window.setPosition(position);
     }
   }
 
@@ -121,7 +122,7 @@ class WindowTest extends JupiterTestBase {
     // though others aren't defined in org.openqa.selenium.Platform).
     assumeFalse(TestUtilities.getEffectivePlatform(driver).is(ANDROID));
 
-    changeSizeTo(new Dimension(640, 323));
+    changeSizeTo(new Dimension(640, 400));
     enlargeBy(WebDriver.Window::maximize);
   }
 
@@ -135,7 +136,7 @@ class WindowTest extends JupiterTestBase {
     assumeFalse(TestUtilities.getEffectivePlatform(driver).is(ANDROID));
 
     driver.get(pages.framesetPage);
-    changeSizeTo(new Dimension(640, 324));
+    changeSizeTo(new Dimension(640, 400));
 
     driver.switchTo().frame("fourth");
     enlargeBy(WebDriver.Window::maximize);
@@ -183,7 +184,7 @@ class WindowTest extends JupiterTestBase {
       changeSizeTo(new Dimension(640, 400));
       enlargeBy(WebDriver.Window::fullscreen);
     } finally {
-      driver.manage().window().setSize(new Dimension(640, 323));
+      driver.manage().window().setSize(new Dimension(640, 400));
     }
   }
 
