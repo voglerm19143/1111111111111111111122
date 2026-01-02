@@ -94,6 +94,14 @@ TEST_DEPS = [
     "@rules_python//python/runfiles",
 ]
 
+genrule(
+    name = "java-location",
+    srcs = [],
+    outs = ["java-location.txt"],
+    cmd = "echo $(JAVA) > $@",
+    toolchains = ["@bazel_tools//tools/jdk:current_java_runtime"],
+)
+
 copy_file(
     name = "manager-linux",
     src = "//common/manager:selenium-manager-linux",
@@ -536,8 +544,13 @@ BROWSER_TESTS = {
             "--remote",
         ] + BROWSERS[browser]["args"],
         data = BROWSERS[browser]["data"] + [
+            ":java-location",
             "//java/src/org/openqa/selenium/grid:selenium_server_deploy.jar",
+            "@bazel_tools//tools/jdk:current_java_runtime",
         ],
+        env = {
+            "SE_BAZEL_JAVA_LOCATION": "$(rootpath :java-location)",
+        },
         env_inherit = ["DISPLAY"],
         tags = [
             "no-sandbox",

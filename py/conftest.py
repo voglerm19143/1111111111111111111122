@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from python.runfiles import Runfiles
 
 from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
@@ -156,6 +157,7 @@ class Driver:
         self._request = request
         self._driver = None
         self._service = None
+        self._server = None
         self.options = driver_class
         self.headless = driver_class
         self.bidi = driver_class
@@ -307,7 +309,7 @@ class Driver:
         if self.options is not None:
             kwargs["options"] = self.options
         if self.is_remote:
-            # Use Remote driver with the specified browser's options
+            kwargs["command_executor"] = self._server.status_url[: -len("/status")]
             return webdriver.Remote(**kwargs)
         if self.driver_path is not None:
             kwargs["service"] = self.service
@@ -321,12 +323,14 @@ class Driver:
 
 
 @pytest.fixture
-def driver(request):
+def driver(request, server):
     global selenium_driver
     driver_class = getattr(request, "param", "Chrome").lower()
 
     if selenium_driver is None:
         selenium_driver = Driver(driver_class, request)
+    if server:
+        selenium_driver._server = server
 
     # skip tests if not available on the platform
     if not selenium_driver.is_platform_valid:
@@ -435,10 +439,19 @@ def server(request):
         yield None
         return
 
-    jar_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "java/src/org/openqa/selenium/grid/selenium_server_deploy.jar",
-    )
+    r = Runfiles.Create()
+
+    java_location_txt = r.Rlocation("_main/" + os.environ.get("SE_BAZEL_JAVA_LOCATION"))
+    try:
+        with open(java_location_txt, encoding="utf-8") as handle:
+            read = handle.read().strip()
+            rel_path = read[len("external/") :] if read.startswith("external/") else read
+            java_path = r.Rlocation(rel_path)
+    except Exception:
+        java_path = None
+
+    built_jar = "selenium/java/src/org/openqa/selenium/grid/selenium_server_deploy.jar"
+    jar_path = r.Rlocation(built_jar)
 
     remote_env = os.environ.copy()
     if sys.platform == "linux":
@@ -446,13 +459,13 @@ def server(request):
         # under Wayland, so we use XWayland instead.
         remote_env["MOZ_ENABLE_WAYLAND"] = "0"
 
+    server = Server(env=remote_env, startup_timeout=60)
+    if Path(java_path).exists():
+        server.java_path = java_path
     if Path(jar_path).exists():
-        # use the grid server built by bazel
-        server = Server(path=jar_path, env=remote_env)
-    else:
-        # use the local grid server (downloads a new one if needed)
-        server = Server(env=remote_env)
-    server.startup_timeout = 60
+        server.path = jar_path
+
+    server.port = free_port()
     server.start()
     yield server
     server.stop()
