@@ -21,6 +21,7 @@ import re
 import shutil
 import socket
 import subprocess
+import tempfile
 import time
 import urllib
 
@@ -45,7 +46,16 @@ class Server:
         env: Mapping that defines the environment variables for the server process.
     """
 
-    def __init__(self, host=None, port=4444, path=None, version=None, log_level="INFO", env=None):
+    def __init__(
+        self,
+        host=None,
+        port=4444,
+        path=None,
+        version=None,
+        log_level="INFO",
+        env=None,
+        startup_timeout=None,
+    ):
         if path and version:
             raise TypeError("Not allowed to specify a version when using an existing server path")
 
@@ -55,7 +65,40 @@ class Server:
         self.version = version
         self.log_level = log_level
         self.env = env
+        self.startup_timeout = startup_timeout
         self.process = None
+        self._log_path = None
+        self._log_file = None
+
+    @property
+    def startup_timeout(self):
+        return self._startup_timeout
+
+    @startup_timeout.setter
+    def startup_timeout(self, timeout):
+        if timeout is None:
+            self._startup_timeout = None
+            return
+        try:
+            timeout = int(timeout)
+        except ValueError:
+            raise TypeError(f"{__class__.__name__}.startup_timeout must be an integer")
+        if timeout <= 0:
+            raise ValueError("startup_timeout must be greater than 0")
+        self._startup_timeout = timeout
+
+    def _read_log_tail(self, max_bytes=8192):
+        if not self._log_path or not os.path.exists(self._log_path):
+            return None
+        try:
+            with open(self._log_path, "rb") as handle:
+                handle.seek(0, os.SEEK_END)
+                size = handle.tell()
+                handle.seek(max(size - max_bytes, 0))
+                data = handle.read().decode(errors="replace")
+            return data.strip() if data else None
+        except OSError:
+            return None
 
     @property
     def status_url(self):
@@ -121,6 +164,8 @@ class Server:
     def _wait_for_server(self, timeout=10):
         start = time.time()
         while time.time() - start < timeout:
+            if self.process is not None and self.process.poll() is not None:
+                return False
             try:
                 urllib.request.urlopen(self.status_url)
                 return True
@@ -174,11 +219,30 @@ class Server:
                 sock.connect((host, self.port))
             raise ConnectionError(f"Selenium server is already running, or something else is using port {self.port}")
         except ConnectionRefusedError:
+            fd, log_path = tempfile.mkstemp(prefix="selenium-server-", suffix=".log")
+            os.close(fd)
+            self._log_path = log_path
+            self._log_file = open(log_path, "w", encoding="utf-8")
             print("Starting Selenium server...")
-            self.process = subprocess.Popen(command, env=self.env)
+            print(f"Command: {' '.join(command)}")
+            print(f"Server log: {log_path}")
+            self.process = subprocess.Popen(
+                command,
+                env=self.env,
+                stdout=self._log_file,
+                stderr=subprocess.STDOUT,
+            )
             print(f"Selenium server running as process: {self.process.pid}")
-            if not self._wait_for_server():
-                raise TimeoutError(f"Timed out waiting for Selenium server at {self.status_url}")
+            timeout = self.startup_timeout if self.startup_timeout is not None else 10
+            if not self._wait_for_server(timeout=timeout):
+                exit_code = self.process.poll() if self.process is not None else None
+                tail = self._read_log_tail()
+                details = f"Timed out waiting for Selenium server at {self.status_url}"
+                if exit_code is not None:
+                    details = f"Selenium server process exited with code {exit_code} while starting"
+                if tail:
+                    details = f"{details}\nServer log tail:\n{tail}"
+                raise TimeoutError(details)
             print("Selenium server is ready")
         return self.process
 
@@ -191,4 +255,10 @@ class Server:
                 self.process.terminate()
                 self.process.wait()
             self.process = None
+            if self._log_file is not None:
+                try:
+                    self._log_file.close()
+                except OSError:
+                    pass
+                self._log_file = None
             print("Selenium server has been terminated")

@@ -452,6 +452,7 @@ def server(request):
     else:
         # use the local grid server (downloads a new one if needed)
         server = Server(env=remote_env)
+    server.startup_timeout = 60
     server.start()
     yield server
     server.stop()
