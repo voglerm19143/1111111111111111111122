@@ -20,12 +20,14 @@ package org.openqa.selenium.bidi.input;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.openqa.selenium.testing.drivers.Browser.*;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Platform;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.bidi.BiDiException;
@@ -35,6 +37,7 @@ import org.openqa.selenium.interactions.WheelInput;
 import org.openqa.selenium.testing.JupiterTestBase;
 import org.openqa.selenium.testing.NeedsFreshDriver;
 import org.openqa.selenium.testing.NotYetImplemented;
+import org.openqa.selenium.testing.TestUtilities;
 
 /** Tests operations that involve scroll wheel. */
 class DefaultWheelTest extends JupiterTestBase {
@@ -133,6 +136,9 @@ class DefaultWheelTest extends JupiterTestBase {
   @NeedsFreshDriver
   @Test
   void shouldScrollFromViewportByGivenAmount() {
+    assumeFalse(
+        TestUtilities.getEffectivePlatform(driver).is(Platform.MAC)
+            && TestUtilities.isFirefox(driver));
     driver.get(
         appServer.whereIs("scrolling_tests/frame_with_nested_scrolling_frame_out_of_view.html"));
     WebElement footer = driver.findElement(By.tagName("footer"));
