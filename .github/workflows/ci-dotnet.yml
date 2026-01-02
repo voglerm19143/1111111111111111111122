@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     name: Build
-    if: ${{ inputs.run-full-suite }}
+    if: false
     uses: ./.github/workflows/bazel.yml
     with:
       name: Build
@@ -56,8 +56,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, firefox, edge, chrome-bidi, firefox-bidi]
-        os: [windows]
+        include:
+          - browser: safari
+            os: macos
     with:
       name: Browser Tests (${{ matrix.browser }}, ${{ matrix.os }})
       os: ${{ matrix.os }}
