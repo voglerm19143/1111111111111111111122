@@ -254,6 +254,7 @@ public class ProxyNodeWebsockets
       };
     } catch (Exception e) {
       LOG.log(Level.WARNING, "Connecting to upstream websocket failed", e);
+      node.releaseConnection(sessionId);
       client.close();
       throw e;
     }
