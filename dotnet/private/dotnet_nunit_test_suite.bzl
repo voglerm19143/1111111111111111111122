@@ -101,33 +101,24 @@ _HEADLESS_ARGS = select({
     "//conditions:default": [],
 })
 
-# Maps path prefixes to category tags for test sharding
-_CATEGORY_TAGS = {
-    "BiDi/": ["bidi"],
-}
-
 def _is_test(src, test_suffixes):
     for suffix in test_suffixes:
         if src.endswith(suffix):
             return True
     return False
 
-def _get_category_tags(src):
-    """Returns category tags based on the test file path."""
-    for prefix, tags in _CATEGORY_TAGS.items():
-        if prefix in src:
-            return tags
-    return ["classic"]
+def _is_bidi_test(src):
+    return "BiDi/" in src
 
-def _browser_variant_name(test_name, browser, category_tags):
-    if "bidi" in category_tags:
+def _browser_variant_name(test_name, browser, is_bidi):
+    if is_bidi:
         return "%s-%s-bidi" % (test_name, browser)
     return "%s-%s" % (test_name, browser)
 
-def _browser_variant_tags(browser, category_tags):
-    if "bidi" in category_tags:
-        return category_tags + COMMON_TAGS + _BROWSERS[browser]["tags"] + ["%s-bidi" % browser]
-    return category_tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"]
+def _browser_variant_tags(browser, is_bidi):
+    if is_bidi:
+        return ["bidi"] + COMMON_TAGS + _BROWSERS[browser]["tags"] + ["%s-bidi" % browser]
+    return [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"]
 
 _NUNIT_ARGS = [
     "--workers=1",  # Bazel tests share a single driver instance; prevent NUnit parallelism
@@ -161,7 +152,8 @@ def dotnet_nunit_test_suite(
         suffix = src.rfind(".")
         test_name = src[:suffix]
 
-        category_tags = _get_category_tags(src)
+        is_bidi = _is_bidi_test(src)
+        category_tags = ["bidi"] if is_bidi else []
 
         if not browsers or not len(browsers):
             csharp_test(
@@ -177,9 +169,9 @@ def dotnet_nunit_test_suite(
             tests.append(test_name)
         else:
             for browser in browsers:
-                if "bidi" in category_tags and browser == "ie":
+                if is_bidi and browser == "ie":
                     continue
-                browser_test_name = _browser_variant_name(test_name, browser, category_tags)
+                browser_test_name = _browser_variant_name(test_name, browser, is_bidi)
 
                 if browser == default_browser:
                     native.test_suite(
@@ -194,7 +186,7 @@ def dotnet_nunit_test_suite(
                     target_frameworks = target_frameworks,
                     args = _NUNIT_ARGS + _BROWSERS[browser]["args"] + _HEADLESS_ARGS,
                     data = data + _BROWSERS[browser]["data"],
-                    tags = tags + _browser_variant_tags(browser, category_tags),
+                    tags = tags + _browser_variant_tags(browser, is_bidi),
                     size = size,
                     **kwargs
                 )
