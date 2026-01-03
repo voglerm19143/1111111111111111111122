@@ -18,7 +18,7 @@
 // </copyright>
 
 using NUnit.Framework;
-using System.Runtime.CompilerServices;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace OpenQA.Selenium.BiDi.Script;
@@ -229,7 +229,9 @@ internal class CallFunctionParameterTest : BiDiTestFixture
         var element = (WebElement)driver.FindElement(selector);
         return ReflectElementId(element);
 
-        [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_Id")]
-        static extern string ReflectElementId(WebElement element);
+        static string ReflectElementId(WebElement element)
+        {
+            return (string)typeof(WebElement).GetProperty("Id", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(element, null);
+        }
     }
 }
