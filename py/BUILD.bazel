@@ -556,6 +556,7 @@ BROWSER_TESTS = {
             "no-sandbox",
             "remote",
             "%s-remote" % browser,
+            "skip-rbe",
         ],
         deps = [
             ":init-tree",
