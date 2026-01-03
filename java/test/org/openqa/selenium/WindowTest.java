@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.openqa.selenium.Platform.ANDROID;
 import static org.openqa.selenium.testing.drivers.Browser.CHROME;
+import static org.openqa.selenium.testing.drivers.Browser.EDGE;
 import static org.openqa.selenium.testing.drivers.Browser.FIREFOX;
 import static org.openqa.selenium.testing.drivers.Browser.SAFARI;
 
@@ -129,6 +130,7 @@ class WindowTest extends JupiterTestBase {
   @SwitchToTopAfterTest
   @Test
   @Ignore(value = CHROME, gitHubActions = true)
+  @Ignore(value = EDGE, gitHubActions = true)
   @Ignore(value = FIREFOX, gitHubActions = true)
   public void testCanMaximizeTheWindowFromFrame() {
     // Browser window cannot be resized or moved on ANDROID (and most mobile platforms
@@ -145,6 +147,7 @@ class WindowTest extends JupiterTestBase {
   @SwitchToTopAfterTest
   @Test
   @Ignore(value = CHROME, gitHubActions = true)
+  @Ignore(value = EDGE, gitHubActions = true)
   @Ignore(value = FIREFOX, gitHubActions = true)
   public void testCanMaximizeTheWindowFromIframe() {
     // Browser window cannot be resized or moved on ANDROID (and most mobile platforms
