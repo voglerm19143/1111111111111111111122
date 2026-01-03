@@ -20,20 +20,67 @@ package org.openqa.selenium;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.openqa.selenium.Platform.ANDROID;
+import static org.openqa.selenium.WaitingConditions.windowPositionEqual;
+import static org.openqa.selenium.WaitingConditions.windowSizeEqual;
 import static org.openqa.selenium.testing.drivers.Browser.CHROME;
 import static org.openqa.selenium.testing.drivers.Browser.EDGE;
 import static org.openqa.selenium.testing.drivers.Browser.FIREFOX;
 import static org.openqa.selenium.testing.drivers.Browser.SAFARI;
 
 import java.util.function.Consumer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.testing.Ignore;
 import org.openqa.selenium.testing.JupiterTestBase;
 import org.openqa.selenium.testing.SwitchToTopAfterTest;
 import org.openqa.selenium.testing.TestUtilities;
 
 class WindowTest extends JupiterTestBase {
+
+  private Dimension originalWindowSize;
+  private Point originalWindowPosition;
+  private boolean canManipulateWindow;
+
+  @BeforeEach
+  void rememberWindowGeometry() {
+    if (driver == null) {
+      return;
+    }
+
+    canManipulateWindow = !TestUtilities.getEffectivePlatform(driver).is(ANDROID);
+    if (!canManipulateWindow) {
+      return;
+    }
+
+    WebDriver.Window window = driver.manage().window();
+    originalWindowSize = window.getSize();
+    originalWindowPosition = window.getPosition();
+  }
+
+  @AfterEach
+  void restoreWindowGeometry() {
+    if (driver == null || !canManipulateWindow) {
+      return;
+    }
+
+    WebDriver.Window window = driver.manage().window();
+    try {
+      if (originalWindowSize != null) {
+        window.setSize(originalWindowSize);
+      }
+    } catch (RuntimeException ignored) {
+      // Best effort restore; some platforms clamp or reject exact sizes.
+    }
+
+    try {
+      if (originalWindowPosition != null) {
+        window.setPosition(originalWindowPosition);
+      }
+    } catch (RuntimeException ignored) {
+      // Best effort restore; some platforms clamp or reject exact positions.
+    }
+  }
 
   @Test
   void testGetsTheSizeOfTheCurrentWindow() {
@@ -108,8 +155,7 @@ class WindowTest extends JupiterTestBase {
       Point targetPosition = new Point(position.x + 10, position.y + 10);
       window.setPosition(targetPosition);
 
-      wait.until($ -> window.getPosition().x == targetPosition.x);
-      wait.until($ -> window.getPosition().y == targetPosition.y);
+      wait.until(windowPositionEqual(targetPosition));
     } finally {
       window.setSize(originalSize);
       window.setPosition(position);
@@ -243,22 +289,5 @@ class WindowTest extends JupiterTestBase {
     operation.accept(window);
     wait.until($ -> window.getSize().width > size.width);
     wait.until($ -> window.getSize().height > size.height);
-  }
-
-  private ExpectedCondition<Boolean> windowSizeEqual(final Dimension size) {
-    return new ExpectedCondition<>() {
-      private Dimension last;
-
-      @Override
-      public Boolean apply(WebDriver driver) {
-        last = driver.manage().window().getSize();
-        return last.height == size.height && last.width == size.width;
-      }
-
-      @Override
-      public String toString() {
-        return String.format("window size to be %s but was %s", size, last);
-      }
-    };
   }
 }
