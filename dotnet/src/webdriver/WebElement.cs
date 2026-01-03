@@ -612,7 +612,7 @@ public class WebElement : IWebElement, IFindsElement, IWrapsDriver, ILocatable, 
     /// <exception cref="StaleElementReferenceException">Thrown when the target element is no longer valid in the document DOM.</exception>
     public virtual void Submit()
     {
-        string? elementType = this.GetDomAttribute("type");
+        string? elementType = this.GetAttribute("type");
         if (elementType != null && elementType == "submit")
         {
             this.Click();
