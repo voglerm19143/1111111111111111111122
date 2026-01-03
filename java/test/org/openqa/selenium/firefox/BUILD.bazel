@@ -99,7 +99,6 @@ java_selenium_test_suite(
         "//common/extensions",
     ],
     tags = [
-        "selenium-remote",
         "smoke",
     ],
     deps = [
