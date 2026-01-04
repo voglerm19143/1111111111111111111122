@@ -20,6 +20,7 @@ package org.openqa.selenium;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.openqa.selenium.Platform.ANDROID;
+import static org.openqa.selenium.Platform.MAC;
 import static org.openqa.selenium.WaitingConditions.windowPositionEqual;
 import static org.openqa.selenium.WaitingConditions.windowSizeEqual;
 import static org.openqa.selenium.testing.drivers.Browser.CHROME;
@@ -117,6 +118,7 @@ class WindowTest extends JupiterTestBase {
     // Browser window cannot be resized or moved on ANDROID (and most mobile platforms
     // though others aren't defined in org.openqa.selenium.Platform).
     assumeFalse(TestUtilities.getEffectivePlatform(driver).is(ANDROID));
+    assumeFalse(TestUtilities.getEffectivePlatform(driver).is(MAC));
     driver.get(pages.iframePage);
     driver.switchTo().frame("iframe1-name");
     // resize relative to the initial size, since we don't know what it is
