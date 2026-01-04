@@ -237,6 +237,7 @@ public class ChromiumOptions<T extends ChromiumOptions<?>>
   @Nullable
   protected Object getExtraCapability(String capabilityName) {
     Require.nonNull("Capability name", capabilityName);
+
     if (!this.capabilityName.equals(capabilityName)) {
       return null;
     }
@@ -329,6 +330,14 @@ public class ChromiumOptions<T extends ChromiumOptions<?>>
 
       Optional.ofNullable(options.androidOptions)
           .ifPresent(opts -> opts.forEach(this::setAndroidCapability));
+
+      // Merge WebSocket configuration
+      if (options.webSocketTimeout != null) {
+        setWebSocketTimeout(options.webSocketTimeout);
+      }
+      if (options.webSocketInterval != null) {
+        setWebSocketInterval(options.webSocketInterval);
+      }
     }
   }
 
