@@ -40,6 +40,7 @@ java_selenium_test_suite(
     srcs = LARGE_TESTS,
     browsers = [
         "firefox",
+        "firefox-beta",
     ],
     deps = [
         "//java/src/org/openqa/selenium:core",

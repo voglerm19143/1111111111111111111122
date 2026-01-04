@@ -13,6 +13,7 @@ java_selenium_test_suite(
     browsers = [
         "chrome",
         "firefox",
+        "firefox-beta",
         "edge",
     ],
     javacopts = [

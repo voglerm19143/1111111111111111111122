@@ -9,6 +9,7 @@ java_selenium_test_suite(
         "chrome",
         "edge",
         "firefox",
+        "firefox-beta",
     ],
     data = [
         "//third_party/chrome_ext:backspace.crx",

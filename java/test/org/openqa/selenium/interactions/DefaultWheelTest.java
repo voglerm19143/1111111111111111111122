@@ -20,6 +20,7 @@ package org.openqa.selenium.interactions;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -40,11 +41,11 @@ class DefaultWheelTest extends JupiterTestBase {
         appServer.whereIs("scrolling_tests/frame_with_nested_scrolling_frame_out_of_view.html"));
     WebElement iframe = driver.findElement(By.tagName("iframe"));
 
-    assertThat(inViewport(iframe)).isFalse();
+    assertNotInViewport(iframe);
 
     getBuilder(driver).scrollToElement(iframe).perform();
 
-    assertThat(inViewport(iframe)).isTrue();
+    assertInViewport(iframe);
   }
 
   @Test
@@ -58,7 +59,7 @@ class DefaultWheelTest extends JupiterTestBase {
 
     driver.switchTo().frame(iframe);
     WebElement checkbox = driver.findElement(By.name("scroll_checkbox"));
-    assertThat(inViewport(checkbox)).isTrue();
+    assertInViewport(checkbox);
   }
 
   @Test
@@ -73,7 +74,7 @@ class DefaultWheelTest extends JupiterTestBase {
     WebElement iframe = driver.findElement(By.tagName("iframe"));
     driver.switchTo().frame(iframe);
     WebElement checkbox = driver.findElement(By.name("scroll_checkbox"));
-    assertThat(inViewport(checkbox)).isTrue();
+    assertInViewport(checkbox);
   }
 
   @Test
@@ -102,7 +103,7 @@ class DefaultWheelTest extends JupiterTestBase {
 
     getBuilder(driver).scrollByAmount(0, deltaY).perform();
 
-    assertThat(inViewport(footer)).isTrue();
+    assertInViewport(footer);
   }
 
   @Test
@@ -115,7 +116,7 @@ class DefaultWheelTest extends JupiterTestBase {
     WebElement iframe = driver.findElement(By.tagName("iframe"));
     driver.switchTo().frame(iframe);
     WebElement checkbox = driver.findElement(By.name("scroll_checkbox"));
-    assertThat(inViewport(checkbox)).isTrue();
+    assertInViewport(checkbox);
   }
 
   @Test
@@ -132,15 +133,35 @@ class DefaultWheelTest extends JupiterTestBase {
         .hasMessageContaining("move target out of bounds");
   }
 
-  private boolean inViewport(WebElement element) {
-
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> viewportInfo(WebElement element) {
     String script =
-        "for(var e=arguments[0],f=e.offsetTop,t=e.offsetLeft,o=e.offsetWidth,n=e.offsetHeight;\n"
-            + "e.offsetParent;)f+=(e=e.offsetParent).offsetTop,t+=e.offsetLeft;\n"
-            + "return"
-            + " f<window.pageYOffset+window.innerHeight&&t<window.pageXOffset+window.innerWidth&&f+n>\n"
-            + "window.pageYOffset&&t+o>window.pageXOffset";
+        "const r = arguments[0].getBoundingClientRect();"
+            + "const vw = window.innerWidth, vh = window.innerHeight;"
+            + "const inViewport = r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;"
+            + "const neededX = r.left < 0 ? r.left : (r.right > vw ? r.right - vw : 0);"
+            + "const neededY = r.top < 0 ? r.top : (r.bottom > vh ? r.bottom - vh : 0);"
+            + "return {"
+            + "  inViewport, "
+            + "  rectTop: r.top, rectRight: r.right, rectBottom: r.bottom, rectLeft: r.left, "
+            + "  viewportWidth: vw, viewportHeight: vh, "
+            + "  scrollX: window.pageXOffset, scrollY: window.pageYOffset, "
+            + "  neededX, neededY"
+            + "};";
+    return (Map<String, Object>) ((JavascriptExecutor) driver).executeScript(script, element);
+  }
 
-    return (boolean) ((JavascriptExecutor) driver).executeScript(script, element);
+  private void assertInViewport(WebElement element) {
+    Map<String, Object> info = viewportInfo(element);
+    assertThat((Boolean) info.get("inViewport"))
+        .withFailMessage("Element not in viewport: %s", info)
+        .isTrue();
+  }
+
+  private void assertNotInViewport(WebElement element) {
+    Map<String, Object> info = viewportInfo(element);
+    assertThat((Boolean) info.get("inViewport"))
+        .withFailMessage("Element unexpectedly in viewport: %s", info)
+        .isFalse();
   }
 }

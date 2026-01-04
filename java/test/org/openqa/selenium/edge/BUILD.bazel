@@ -2,10 +2,50 @@ load("@rules_jvm_external//:defs.bzl", "artifact")
 load("//java:defs.bzl", "JUNIT5_DEPS", "java_selenium_test_suite")
 load("//java:version.bzl", "TOOLS_JAVA_VERSION")
 
+SMOKE_TESTS = [
+    "EdgeDriverFunctionalTest.java",
+]
+
+java_selenium_test_suite(
+    name = "smoke-tests",
+    size = "large",
+    srcs = SMOKE_TESTS,
+    browsers = [
+        "edge",
+    ],
+    data = [
+        "//common/extensions",
+    ],
+    javacopts = [
+        "--release",
+        TOOLS_JAVA_VERSION,
+    ],
+    tags = [
+        "selenium-remote",
+        "smoke",
+    ],
+    deps = [
+        "//java/src/org/openqa/selenium/edge",
+        "//java/src/org/openqa/selenium/remote",
+        "//java/src/org/openqa/selenium/support",
+        "//java/test/org/openqa/selenium/build",
+        "//java/test/org/openqa/selenium/testing:annotations",
+        "//java/test/org/openqa/selenium/testing:test-base",
+        "//java/test/org/openqa/selenium/testing/drivers",
+        artifact("com.google.guava:guava"),
+        artifact("org.junit.jupiter:junit-jupiter-api"),
+        artifact("org.assertj:assertj-core"),
+        artifact("org.mockito:mockito-core"),
+    ] + JUNIT5_DEPS,
+)
+
 java_selenium_test_suite(
     name = "large-tests",
     size = "large",
-    srcs = glob(["*Test.java"]),
+    srcs = glob(
+        ["*Test.java"],
+        exclude = SMOKE_TESTS,
+    ),
     browsers = [
         "edge",
     ],

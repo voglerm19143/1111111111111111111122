@@ -9,6 +9,7 @@ java_selenium_test_suite(
         "chrome",
         "edge",
         "firefox",
+        "firefox-beta",
     ],
     tags = [
         "selenium-remote",

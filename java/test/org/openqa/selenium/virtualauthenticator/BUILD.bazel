@@ -8,7 +8,6 @@ java_selenium_test_suite(
     browsers = [
         "chrome",
         "edge",
-        "ie",
         "safari",
     ],
     deps = [

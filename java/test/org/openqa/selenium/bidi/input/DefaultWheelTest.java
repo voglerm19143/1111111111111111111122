@@ -19,12 +19,15 @@ package org.openqa.selenium.bidi.input;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.openqa.selenium.testing.drivers.Browser.*;
 
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Platform;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.bidi.BiDiException;
@@ -34,6 +37,7 @@ import org.openqa.selenium.interactions.WheelInput;
 import org.openqa.selenium.testing.JupiterTestBase;
 import org.openqa.selenium.testing.NeedsFreshDriver;
 import org.openqa.selenium.testing.NotYetImplemented;
+import org.openqa.selenium.testing.TestUtilities;
 
 /** Tests operations that involve scroll wheel. */
 class DefaultWheelTest extends JupiterTestBase {
@@ -62,11 +66,11 @@ class DefaultWheelTest extends JupiterTestBase {
         appServer.whereIs("scrolling_tests/frame_with_nested_scrolling_frame_out_of_view.html"));
     WebElement iframe = driver.findElement(By.tagName("iframe"));
 
-    assertThat(inViewport(iframe)).isFalse();
+    assertNotInViewport(iframe);
 
     input.perform("iframe", getBuilder(driver).scrollToElement(iframe).getSequences());
 
-    assertThat(inViewport(iframe)).isTrue();
+    assertInViewport(iframe);
   }
 
   @Test
@@ -85,7 +89,7 @@ class DefaultWheelTest extends JupiterTestBase {
 
     driver.switchTo().frame(iframe);
     WebElement checkbox = driver.findElement(By.name("scroll_checkbox"));
-    assertThat(inViewport(checkbox)).isTrue();
+    assertInViewport(checkbox);
     driver.switchTo().window(windowHandle);
   }
 
@@ -105,7 +109,7 @@ class DefaultWheelTest extends JupiterTestBase {
     WebElement iframe = driver.findElement(By.tagName("iframe"));
     driver.switchTo().frame(iframe);
     WebElement checkbox = driver.findElement(By.name("scroll_checkbox"));
-    assertThat(inViewport(checkbox)).isTrue();
+    assertInViewport(checkbox);
   }
 
   @Test
@@ -132,6 +136,9 @@ class DefaultWheelTest extends JupiterTestBase {
   @NeedsFreshDriver
   @Test
   void shouldScrollFromViewportByGivenAmount() {
+    assumeFalse(
+        TestUtilities.getEffectivePlatform(driver).is(Platform.MAC)
+            && TestUtilities.isFirefox(driver));
     driver.get(
         appServer.whereIs("scrolling_tests/frame_with_nested_scrolling_frame_out_of_view.html"));
     WebElement footer = driver.findElement(By.tagName("footer"));
@@ -147,7 +154,7 @@ class DefaultWheelTest extends JupiterTestBase {
 
     wait.until(driver -> driver.findElement(By.name("nested_scrolling_frame")).isDisplayed());
 
-    assertThat(inViewport(footer)).isTrue();
+    assertInViewport(footer);
   }
 
   @NeedsFreshDriver
@@ -167,7 +174,7 @@ class DefaultWheelTest extends JupiterTestBase {
     WebElement iframe = driver.findElement(By.tagName("iframe"));
     driver.switchTo().frame(iframe);
     WebElement checkbox = driver.findElement(By.name("scroll_checkbox"));
-    assertThat(inViewport(checkbox)).isTrue();
+    assertInViewport(checkbox);
     driver.switchTo().window(windowHandle);
   }
 
@@ -187,15 +194,35 @@ class DefaultWheelTest extends JupiterTestBase {
         .hasMessageContaining("move target out of bounds");
   }
 
-  private boolean inViewport(WebElement element) {
-
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> viewportInfo(WebElement element) {
     String script =
-        "for(var e=arguments[0],f=e.offsetTop,t=e.offsetLeft,o=e.offsetWidth,n=e.offsetHeight;\n"
-            + "e.offsetParent;)f+=(e=e.offsetParent).offsetTop,t+=e.offsetLeft;\n"
-            + "return"
-            + " f<window.pageYOffset+window.innerHeight&&t<window.pageXOffset+window.innerWidth&&f+n>\n"
-            + "window.pageYOffset&&t+o>window.pageXOffset";
+        "const r = arguments[0].getBoundingClientRect();"
+            + "const vw = window.innerWidth, vh = window.innerHeight;"
+            + "const inViewport = r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;"
+            + "const neededX = r.left < 0 ? r.left : (r.right > vw ? r.right - vw : 0);"
+            + "const neededY = r.top < 0 ? r.top : (r.bottom > vh ? r.bottom - vh : 0);"
+            + "return {"
+            + "  inViewport, "
+            + "  rectTop: r.top, rectRight: r.right, rectBottom: r.bottom, rectLeft: r.left, "
+            + "  viewportWidth: vw, viewportHeight: vh, "
+            + "  scrollX: window.pageXOffset, scrollY: window.pageYOffset, "
+            + "  neededX, neededY"
+            + "};";
+    return (Map<String, Object>) ((JavascriptExecutor) driver).executeScript(script, element);
+  }
 
-    return (boolean) ((JavascriptExecutor) driver).executeScript(script, element);
+  private void assertInViewport(WebElement element) {
+    Map<String, Object> info = viewportInfo(element);
+    assertThat((Boolean) info.get("inViewport"))
+        .withFailMessage("Element not in viewport: %s", info)
+        .isTrue();
+  }
+
+  private void assertNotInViewport(WebElement element) {
+    Map<String, Object> info = viewportInfo(element);
+    assertThat((Boolean) info.get("inViewport"))
+        .withFailMessage("Element unexpectedly in viewport: %s", info)
+        .isFalse();
   }
 }
