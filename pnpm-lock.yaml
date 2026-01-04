@@ -122,6 +122,9 @@ importers:
       google-closure-deps:
         specifier: ^20230802.0.0
         version: 20230802.0.0
+      minimatch:
+        specifier: ^3.1.2
+        version: 3.1.2
 
   javascript/selenium-webdriver:
     dependencies:
