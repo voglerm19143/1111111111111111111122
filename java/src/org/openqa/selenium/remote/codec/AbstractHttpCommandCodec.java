@@ -18,6 +18,7 @@
 package org.openqa.selenium.remote.codec;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.util.Collections.emptyMap;
 import static org.openqa.selenium.json.Json.JSON_UTF_8;
 import static org.openqa.selenium.json.Json.MAP_TYPE;
 import static org.openqa.selenium.remote.DriverCommand.ADD_COOKIE;
@@ -46,7 +47,6 @@ import static org.openqa.selenium.remote.DriverCommand.GET_COOKIE;
 import static org.openqa.selenium.remote.DriverCommand.GET_CREDENTIALS;
 import static org.openqa.selenium.remote.DriverCommand.GET_CURRENT_URL;
 import static org.openqa.selenium.remote.DriverCommand.GET_DOWNLOADABLE_FILES;
-import static org.openqa.selenium.remote.DriverCommand.GET_DOWNLOADED_FILE;
 import static org.openqa.selenium.remote.DriverCommand.GET_ELEMENT_RECT;
 import static org.openqa.selenium.remote.DriverCommand.GET_ELEMENT_TAG_NAME;
 import static org.openqa.selenium.remote.DriverCommand.GET_ELEMENT_TEXT;
@@ -84,6 +84,7 @@ import static org.openqa.selenium.remote.DriverCommand.SWITCH_TO_WINDOW;
 import static org.openqa.selenium.remote.http.Contents.bytes;
 import static org.openqa.selenium.remote.http.Contents.string;
 
+import com.google.common.net.MediaType;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -202,8 +203,12 @@ public abstract class AbstractHttpCommandCodec implements CommandCodec<HttpReque
     defineCommand(RESET_COOLDOWN, post(fedcm + "/resetcooldown"));
 
     defineCommand(GET_DOWNLOADABLE_FILES, get(sessionId + "/se/files"));
-    defineCommand(DOWNLOAD_FILE, post(sessionId + "/se/files"));
-    defineCommand(GET_DOWNLOADED_FILE, get(sessionId + "/se/files/:name"));
+    defineCommand(
+        DOWNLOAD_FILE,
+        new CommandSpec(
+            HttpMethod.POST,
+            sessionId + "/se/files",
+            Map.of("Accept", MediaType.OCTET_STREAM.toString())));
     defineCommand(DELETE_DOWNLOADABLE_FILES, delete(sessionId + "/se/files"));
   }
 
@@ -236,6 +241,8 @@ public abstract class AbstractHttpCommandCodec implements CommandCodec<HttpReque
     String uri = buildUri(name, command.getSessionId(), parameters, spec);
 
     HttpRequest request = new HttpRequest(spec.method, uri);
+    spec.httpHeaders.forEach(
+        (headerName, headerValue) -> request.addHeader(headerName, headerValue));
 
     if (HttpMethod.POST == spec.method) {
       String content = json.toJson(parameters);
@@ -356,28 +363,36 @@ public abstract class AbstractHttpCommandCodec implements CommandCodec<HttpReque
     private final HttpMethod method;
     private final String path;
     private final List<String> pathSegments;
+    private final Map<String, String> httpHeaders;
 
     private CommandSpec(HttpMethod method, String path) {
+      this(method, path, emptyMap());
+    }
+
+    private CommandSpec(HttpMethod method, String path, Map<String, String> httpHeaders) {
       this.method = Require.nonNull("HTTP method", method);
       this.path = path;
       this.pathSegments =
           Arrays.stream(path.split("/"))
               .filter(e -> !e.isEmpty())
               .collect(Collectors.toUnmodifiableList());
+      this.httpHeaders = httpHeaders;
     }
 
     @Override
     public boolean equals(@Nullable Object o) {
       if (o instanceof CommandSpec) {
         CommandSpec that = (CommandSpec) o;
-        return this.method.equals(that.method) && this.path.equals(that.path);
+        return this.method.equals(that.method)
+            && this.path.equals(that.path)
+            && this.httpHeaders.equals(that.httpHeaders);
       }
       return false;
     }
 
     @Override
     public int hashCode() {
-      return Objects.hash(method, path);
+      return Objects.hash(method, path, httpHeaders);
     }
 
     /**

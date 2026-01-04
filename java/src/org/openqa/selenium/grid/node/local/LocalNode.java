@@ -117,10 +117,7 @@ import org.openqa.selenium.io.Zip;
 import org.openqa.selenium.json.Json;
 import org.openqa.selenium.remote.Browser;
 import org.openqa.selenium.remote.SessionId;
-import org.openqa.selenium.remote.http.Contents;
-import org.openqa.selenium.remote.http.HttpMethod;
-import org.openqa.selenium.remote.http.HttpRequest;
-import org.openqa.selenium.remote.http.HttpResponse;
+import org.openqa.selenium.remote.http.*;
 import org.openqa.selenium.remote.tracing.AttributeKey;
 import org.openqa.selenium.remote.tracing.AttributeMap;
 import org.openqa.selenium.remote.tracing.Span;
@@ -762,9 +759,6 @@ public class LocalNode extends Node implements Closeable {
       if (req.getMethod().equals(HttpMethod.GET) && req.getUri().endsWith("/se/files")) {
         return listDownloadedFiles(downloadsDirectory);
       }
-      if (req.getMethod().equals(HttpMethod.GET)) {
-        return getDownloadedFile(downloadsDirectory, extractFileName(req));
-      }
       if (req.getMethod().equals(HttpMethod.DELETE)) {
         return deleteDownloadedFile(downloadsDirectory);
       }
@@ -837,6 +831,11 @@ public class LocalNode extends Node implements Closeable {
                         "Please specify file to download in payload as {\"name\":"
                             + " \"fileToDownload\"}"));
     File file = findDownloadedFile(downloadsDirectory, filename);
+
+    if (MediaType.OCTET_STREAM.toString().equalsIgnoreCase(req.getHeader(HttpHeader.Accept))) {
+      return fileAsBinaryResponse(file);
+    }
+
     String content = Zip.zip(file);
     Map<String, Object> data =
         Map.of(
@@ -847,12 +846,7 @@ public class LocalNode extends Node implements Closeable {
     return new HttpResponse().setContent(asJson(result));
   }
 
-  private HttpResponse getDownloadedFile(File downloadsDirectory, String fileName)
-      throws IOException {
-    if (fileName.isEmpty()) {
-      throw new WebDriverException("Please specify file to download in URL");
-    }
-    File file = findDownloadedFile(downloadsDirectory, fileName);
+  private HttpResponse fileAsBinaryResponse(File file) throws IOException {
     BasicFileAttributes attributes = readAttributes(file.toPath(), BasicFileAttributes.class);
     return new HttpResponse()
         .setHeader("Content-Type", MediaType.OCTET_STREAM.toString())

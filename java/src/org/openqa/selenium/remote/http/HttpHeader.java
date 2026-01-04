@@ -18,6 +18,7 @@
 package org.openqa.selenium.remote.http;
 
 public enum HttpHeader {
+  Accept("accept"),
   CacheControl("cache-control"),
   ContentLength("content-length"),
   ContentType("content-type"),
