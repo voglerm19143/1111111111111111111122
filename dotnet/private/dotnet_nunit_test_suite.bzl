@@ -107,6 +107,23 @@ def _is_test(src, test_suffixes):
             return True
     return False
 
+def _is_bidi_test(src):
+    return "BiDi/" in src
+
+def _browser_variant_name(test_name, browser, is_bidi):
+    if is_bidi:
+        return "%s-%s-bidi" % (test_name, browser)
+    return "%s-%s" % (test_name, browser)
+
+def _browser_variant_tags(browser, is_bidi):
+    if is_bidi:
+        return ["bidi"] + COMMON_TAGS + _BROWSERS[browser]["tags"] + ["%s-bidi" % browser]
+    return [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"]
+
+_NUNIT_ARGS = [
+    "--workers=1",  # Bazel tests share a single driver instance; prevent NUnit parallelism
+]
+
 def dotnet_nunit_test_suite(
         name,
         srcs,
@@ -135,6 +152,9 @@ def dotnet_nunit_test_suite(
         suffix = src.rfind(".")
         test_name = src[:suffix]
 
+        is_bidi = _is_bidi_test(src)
+        category_tags = ["bidi"] if is_bidi else []
+
         if not browsers or not len(browsers):
             csharp_test(
                 name = test_name,
@@ -142,14 +162,16 @@ def dotnet_nunit_test_suite(
                 deps = deps + extra_deps,
                 target_frameworks = target_frameworks,
                 data = data,
-                tags = tags,
+                tags = tags + category_tags,
                 size = size,
                 **kwargs
             )
             tests.append(test_name)
         else:
             for browser in browsers:
-                browser_test_name = "%s-%s" % (test_name, browser)
+                if is_bidi and browser == "ie":
+                    continue
+                browser_test_name = _browser_variant_name(test_name, browser, is_bidi)
 
                 if browser == default_browser:
                     native.test_suite(
@@ -162,9 +184,9 @@ def dotnet_nunit_test_suite(
                     srcs = lib_srcs + [src] + ["@rules_dotnet//dotnet/private/rules/common/nunit:shim.cs"],
                     deps = deps + extra_deps,
                     target_frameworks = target_frameworks,
-                    args = _BROWSERS[browser]["args"] + _HEADLESS_ARGS,
+                    args = _NUNIT_ARGS + _BROWSERS[browser]["args"] + _HEADLESS_ARGS,
                     data = data + _BROWSERS[browser]["data"],
-                    tags = tags + [browser] + COMMON_TAGS + _BROWSERS[browser]["tags"],
+                    tags = tags + _browser_variant_tags(browser, is_bidi),
                     size = size,
                     **kwargs
                 )
