@@ -1,3 +1,5 @@
+load("@aspect_rules_js//js:defs.bzl", "js_binary", "js_run_binary")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
 load("@rules_closure//closure:defs.bzl", "closure_js_library")
 load("//javascript:defs.bzl", "closure_js_deps", "closure_test_suite")
 
@@ -21,12 +23,16 @@ filegroup(
 
 closure_js_library(
     name = "action",
-    srcs = ["action.js"],
+    srcs = [":generate_action_shim"],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
+        "JSC_INEXISTENT_PROPERTY",
         "JSC_STRICT_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
+        "JSC_WRONG_ARGUMENT_COUNT",
+        "checkTypes",
+        "missingProperties",
     ],
     visibility = [
         "//javascript/atoms/fragments:__pkg__",
@@ -53,7 +59,7 @@ closure_js_library(
 
 closure_js_library(
     name = "bot",
-    srcs = ["bot.js"],
+    srcs = [":generate_bot_shim"],
     suppress = [
         "JSC_USE_OF_GOOG_PROVIDE",
     ],
@@ -61,29 +67,30 @@ closure_js_library(
 
 closure_js_library(
     name = "color",
-    srcs = ["color.js"],
+    srcs = [":generate_color_shim"],
     suppress = [
+        "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
-    ],
-    deps = [
-        "//third_party/closure/goog/array",
-        "//third_party/closure/goog/color:names",
     ],
 )
 
 closure_js_library(
     name = "devices",
     srcs = [
-        "device.js",
-        "keyboard.js",
-        "mouse.js",
-        "touchscreen.js",
+        ":generate_device_shim",
+        ":generate_keyboard_shim",
+        ":generate_mouse_shim",
+        ":generate_touchscreen_shim",
     ],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
+        "JSC_INEXISTENT_PROPERTY",
         "JSC_STRICT_INEXISTENT_PROPERTY",
+        "JSC_TYPE_MISMATCH",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
+        "checkTypes",
+        "missingProperties",
     ],
     deps = [
         ":bot",
@@ -107,98 +114,75 @@ closure_js_library(
 
 closure_js_library(
     name = "domcore",
-    srcs = ["domcore.js"],
+    srcs = [":generate_domcore_shim"],
     suppress = [
-        "JSC_IMPLICITLY_NULLABLE_JSDOC",
-        "JSC_STRICT_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
     ],
     deps = [
         ":errors",
         ":useragent",
-        "//third_party/closure/goog/array",
-        "//third_party/closure/goog/dom",
-        "//third_party/closure/goog/dom:nodetype",
-        "//third_party/closure/goog/dom:tagname",
     ],
 )
 
 closure_js_library(
     name = "dom",
-    srcs = ["dom.js"],
+    srcs = [":generate_dom_shim"],
     suppress = [
-        "JSC_DEPRECATED_PROP",
-        "JSC_IMPLICITLY_NULLABLE_JSDOC",
-        "JSC_STRICT_INEXISTENT_PROPERTY",
+        "JSC_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
+        "JSC_WRONG_ARGUMENT_COUNT",
+        "checkTypes",
+        "missingProperties",
     ],
     deps = [
-        ":bot",
         ":color",
         ":css",
         ":domcore",
-        ":json",
         ":useragent",
-        "//third_party/closure/goog/array",
-        "//third_party/closure/goog/dom",
-        "//third_party/closure/goog/dom:nodetype",
-        "//third_party/closure/goog/dom:tagname",
-        "//third_party/closure/goog/math",
-        "//third_party/closure/goog/math:coordinate",
-        "//third_party/closure/goog/math:rect",
-        "//third_party/closure/goog/string",
-        "//third_party/closure/goog/style",
-        "//third_party/closure/goog/useragent",
     ],
 )
 
 closure_js_library(
     name = "errors",
     srcs = [
-        "error.js",
-        "response.js",
+        ":generate_error_shim",
+        ":generate_response_shim",
     ],
     suppress = [
-        "JSC_IMPLICITLY_NULLABLE_JSDOC",
-        "JSC_STRICT_INEXISTENT_PROPERTY",
-        "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
     ],
     deps = [
+        ":bot",
         "//third_party/closure/goog/utils",
     ],
 )
 
 closure_js_library(
     name = "events",
-    srcs = ["events.js"],
+    srcs = [":generate_events_shim"],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
+        "JSC_INEXISTENT_PROPERTY",
         "JSC_STRICT_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
+        "checkTypes",
+        "missingProperties",
     ],
     deps = [
         ":bot",
-        ":dom",
         ":errors",
-        ":json",
         ":useragent",
-        "//third_party/closure/goog/array",
-        "//third_party/closure/goog/dom",
-        "//third_party/closure/goog/events:browserevent",
-        "//third_party/closure/goog/style",
         "//third_party/closure/goog/useragent",
         "//third_party/closure/goog/useragent:product",
-        "//third_party/closure/goog/utils",
     ],
 )
 
 closure_js_library(
     name = "frame",
-    srcs = ["frame.js"],
+    srcs = [":generate_frame_shim"],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
         "JSC_UNKNOWN_EXPR_TYPE",
@@ -219,7 +203,13 @@ closure_js_library(
 
 closure_js_library(
     name = "html5",
-    srcs = glob(["html5/*.js"]),
+    srcs = [
+        ":generate_appcache_shim",
+        ":generate_database_shim",
+        ":generate_html5_shim",
+        ":generate_location_shim",
+        ":generate_storage_shim",
+    ],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
         "JSC_UNKNOWN_EXPR_TYPE",
@@ -230,19 +220,19 @@ closure_js_library(
         ":errors",
         ":json",
         ":useragent",
-        "//third_party/closure/goog/useragent",
-        "//third_party/closure/goog/useragent:product",
     ],
 )
 
 closure_js_library(
     name = "inject",
-    srcs = ["inject.js"],
+    srcs = [":generate_inject_shim"],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
+        "JSC_INVALID_PARAM",
         "JSC_STRICT_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
+        "nonStandardJsDocs",
     ],
     visibility = [
         "//javascript/atoms/fragments:__pkg__",
@@ -250,36 +240,32 @@ closure_js_library(
         "//javascript/webdriver/atoms/inject:__pkg__",
     ],
     deps = [
-        ":bot",
         ":errors",
         ":json",
-        "//third_party/closure/goog/array",
-        "//third_party/closure/goog/dom:nodetype",
-        "//third_party/closure/goog/object",
-        "//third_party/closure/goog/useragent",
-        "//third_party/closure/goog/utils",
     ],
 )
 
 closure_js_library(
     name = "json",
-    srcs = ["json.js"],
+    srcs = [":generate_json_shim"],
     suppress = [
         "JSC_USE_OF_GOOG_PROVIDE",
-    ],
-    deps = [
-        ":useragent",
-        "//third_party/closure/goog/json",
-        "//third_party/closure/goog/useragent",
     ],
 )
 
 closure_js_library(
     name = "locators",
-    srcs = glob(
-        ["locators/*.js"],
-        exclude = ["locators/css.js"],
-    ),
+    srcs = [
+        ":generate_classname_shim",
+        ":generate_id_shim",
+        ":generate_link_text_shim",
+        ":generate_locators_shim",
+        ":generate_name_shim",
+        ":generate_partial_link_text_shim",
+        ":generate_relative_shim",
+        ":generate_tag_name_shim",
+        ":generate_xpath_shim",
+    ],
     suppress = [
         "JSC_IMPLICITLY_NULLABLE_JSDOC",
         "JSC_LATE_PROVIDE_ERROR",
@@ -290,6 +276,7 @@ closure_js_library(
         ":bot",
         ":css",
         ":dom",
+        ":domcore",
         ":errors",
         ":json",
         ":useragent",
@@ -307,9 +294,9 @@ closure_js_library(
 
 closure_js_library(
     name = "useragent",
-    srcs = ["userAgent.js"],
+    srcs = [":generate_userAgent_shim"],
     suppress = [
-        "JSC_STRICT_INEXISTENT_PROPERTY",
+        "JSC_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
     ],
@@ -324,38 +311,33 @@ closure_js_library(
 closure_js_library(
     name = "window",
     srcs = [
-        "frame.js",
-        "window.js",
+        ":generate_frame_shim",
+        ":generate_window_shim",
     ],
     suppress = [
-        "JSC_USE_OF_GOOG_PROVIDE",
-    ],
-    deps = [
-        ":bot",
-        ":errors",
-        ":events",
-        ":json",
-        ":locators",
-    ],
-)
-
-closure_js_library(
-    name = "css",
-    srcs = ["locators/css.js"],
-    suppress = [
-        "JSC_IMPLICITLY_NULLABLE_JSDOC",
-        "JSC_STRICT_INEXISTENT_PROPERTY",
         "JSC_UNKNOWN_EXPR_TYPE",
         "JSC_USE_OF_GOOG_PROVIDE",
     ],
     deps = [
         ":bot",
+        ":dom",
         ":errors",
+        ":events",
+        ":json",
+        ":locators",
         ":useragent",
-        "//third_party/closure/goog/dom:nodetype",
-        "//third_party/closure/goog/string",
-        "//third_party/closure/goog/useragent",
-        "//third_party/closure/goog/utils",
+    ],
+)
+
+closure_js_library(
+    name = "css",
+    srcs = [":generate_css_shim"],
+    suppress = [
+        "JSC_UNKNOWN_EXPR_TYPE",
+        "JSC_USE_OF_GOOG_PROVIDE",
+    ],
+    deps = [
+        ":errors",
     ],
 )
 
@@ -382,7 +364,7 @@ closure_js_deps(
     ],
     deps = [
         ":action",
-        ":bot",
+        ":bot",  # Generated from bot.ts via shim
         ":color",
         ":css",
         ":devices",
@@ -408,4 +390,621 @@ closure_test_suite(
         ":atoms",
         ":deps",
     ],
+)
+
+# ============================================================================
+# TypeScript Migration Infrastructure
+# ============================================================================
+# This section contains the rules for compiling TypeScript implementations
+# and generating Closure-compatible shims to maintain test compatibility
+# during the migration from Closure to TypeScript.
+#
+# Each TypeScript file gets its own ts_project target. TS targets can depend
+# on other TS targets via deps. Closure targets depend on the generated shims.
+
+# Shim generator tool
+js_binary(
+    name = "shim_generator",
+    entry_point = "scripts/generate-shim.js",
+)
+
+# ----------------------------------------------------------------------------
+# Core TypeScript modules that depend on each other
+# These are compiled together since they have cross-imports.
+# bot.ts is included here as it is imported by other TS modules.
+# ----------------------------------------------------------------------------
+ts_project(
+    name = "errors_ts",
+    srcs = [
+        "action.ts",
+        "bot.ts",
+        "color.ts",
+        "device.ts",
+        "dom.ts",
+        "domcore.ts",
+        "error.ts",
+        "events.ts",
+        "frame.ts",
+        "html5/appcache.ts",
+        "html5/database.ts",
+        "html5/html5.ts",
+        "html5/location.ts",
+        "html5/storage.ts",
+        "inject.ts",
+        "json.ts",
+        "keyboard.ts",
+        "locators/classname.ts",
+        "locators/css.ts",
+        "locators/id.ts",
+        "locators/link_text.ts",
+        "locators/locators.ts",
+        "locators/name.ts",
+        "locators/relative.ts",
+        "locators/tag_name.ts",
+        "locators/xpath.ts",
+        "mouse.ts",
+        "response.ts",
+        "touchscreen.ts",
+        "userAgent.ts",
+        "window.ts",
+    ],
+    declaration = True,
+    declaration_map = True,
+    out_dir = "dist",
+    resolve_json_module = True,
+    source_map = True,
+    tsconfig = "tsconfig.json",
+)
+
+# ----------------------------------------------------------------------------
+# bot.ts - Core bot module shim generation
+# Note: bot.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_bot_shim",
+    srcs = [
+        "bot.ts",
+        "dist/bot.js",
+    ],
+    args = [
+        "$(location bot.ts)",
+        "bot",
+        "$(location dist/bot.js)",
+    ],
+    stdout = "bot.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_error_shim",
+    srcs = [
+        "dist/error.js",
+        "error.ts",
+    ],
+    args = [
+        "$(location error.ts)",
+        "bot",
+        "$(location dist/error.js)",
+    ],
+    stdout = "error.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_response_shim",
+    srcs = [
+        "dist/response.js",
+        "response.ts",
+    ],
+    args = [
+        "$(location response.ts)",
+        "bot.response",
+        "$(location dist/response.js)",
+    ],
+    stdout = "response.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# color.ts - Color utilities shim generation
+# Note: color.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_color_shim",
+    srcs = [
+        "color.ts",
+        "dist/color.js",
+    ],
+    args = [
+        "$(location color.ts)",
+        "bot.color",
+        "$(location dist/color.js)",
+    ],
+    stdout = "color.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# userAgent.ts - User agent detection shim generation
+# Note: userAgent.ts is compiled as part of errors_ts since domcore.ts imports it
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_userAgent_shim",
+    srcs = [
+        "dist/userAgent.js",
+        "userAgent.ts",
+    ],
+    args = [
+        "$(location userAgent.ts)",
+        "bot.userAgent",
+        "$(location dist/userAgent.js)",
+    ],
+    stdout = "userAgent.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# json.ts - JSON utilities shim generation
+# Note: json.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_json_shim",
+    srcs = [
+        "dist/json.js",
+        "json.ts",
+    ],
+    args = [
+        "$(location json.ts)",
+        "bot.json",
+        "$(location dist/json.js)",
+    ],
+    stdout = "json.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# domcore.ts - Core DOM utilities shim generation
+# Note: domcore.ts is compiled as part of errors_ts since it imports error.ts and userAgent.ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_domcore_shim",
+    srcs = [
+        "dist/domcore.js",
+        "domcore.ts",
+    ],
+    args = [
+        "$(location domcore.ts)",
+        "bot.dom.core",
+        "$(location dist/domcore.js)",
+    ],
+    stdout = "domcore.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# locators/css.ts - CSS selector utilities shim generation
+# Note: css.ts is compiled as part of errors_ts since it imports error.ts
+# Output is at dist/locators/css.js
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_css_shim",
+    srcs = [
+        "dist/locators/css.js",
+        "locators/css.ts",
+    ],
+    args = [
+        "$(location locators/css.ts)",
+        "bot.locators.css",
+        "$(location dist/locators/css.js)",
+    ],
+    stdout = "locators/css.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# dom.ts - DOM utilities shim generation
+# Note: dom.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_dom_shim",
+    srcs = [
+        "dist/dom.js",
+        "dom.ts",
+    ],
+    args = [
+        "$(location dom.ts)",
+        "bot.dom",
+        "$(location dist/dom.js)",
+    ],
+    stdout = "dom.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# events.ts - Event firing utilities shim generation
+# Note: events.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_events_shim",
+    srcs = [
+        "dist/events.js",
+        "events.ts",
+    ],
+    args = [
+        "$(location events.ts)",
+        "bot.events",
+        "$(location dist/events.js)",
+    ],
+    stdout = "events.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# device.ts - Base input device class shim generation
+# Note: device.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_device_shim",
+    srcs = [
+        "device.ts",
+        "dist/device.js",
+    ],
+    args = [
+        "$(location device.ts)",
+        "bot.Device",
+        "$(location dist/device.js)",
+    ],
+    stdout = "device.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# keyboard.ts - Keyboard input device shim generation
+# Note: keyboard.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_keyboard_shim",
+    srcs = [
+        "dist/keyboard.js",
+        "keyboard.ts",
+    ],
+    args = [
+        "$(location keyboard.ts)",
+        "bot.Keyboard",
+        "$(location dist/keyboard.js)",
+    ],
+    stdout = "keyboard_shim.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# touchscreen.ts - Touchscreen input device shim generation
+# Note: touchscreen.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_touchscreen_shim",
+    srcs = [
+        "dist/touchscreen.js",
+        "touchscreen.ts",
+    ],
+    args = [
+        "$(location touchscreen.ts)",
+        "bot.Touchscreen",
+        "$(location dist/touchscreen.js)",
+    ],
+    stdout = "touchscreen.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# mouse.ts - Mouse input device shim generation
+# Note: mouse.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_mouse_shim",
+    srcs = [
+        "dist/mouse.js",
+        "mouse.ts",
+    ],
+    args = [
+        "$(location mouse.ts)",
+        "bot.Mouse",
+        "$(location dist/mouse.js)",
+    ],
+    stdout = "mouse.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# frame.ts - Frame utilities shim generation
+# Note: frame.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_frame_shim",
+    srcs = [
+        "dist/frame.js",
+        "frame.ts",
+    ],
+    args = [
+        "$(location frame.ts)",
+        "bot.frame",
+        "$(location dist/frame.js)",
+    ],
+    stdout = "frame.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# window.ts - Window utilities shim generation
+# Note: window.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_window_shim",
+    srcs = [
+        "dist/window.js",
+        "window.ts",
+    ],
+    args = [
+        "$(location window.ts)",
+        "bot.window",
+        "$(location dist/window.js)",
+    ],
+    stdout = "window.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# action.ts - Action utilities shim generation
+# Note: action.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_action_shim",
+    srcs = [
+        "action.ts",
+        "dist/action.js",
+    ],
+    args = [
+        "$(location action.ts)",
+        "bot.action",
+        "$(location dist/action.js)",
+    ],
+    stdout = "action.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# Locator modules - TypeScript to Closure shim generation
+# ----------------------------------------------------------------------------
+
+js_run_binary(
+    name = "generate_id_shim",
+    srcs = [
+        "dist/locators/id.js",
+        "locators/id.ts",
+    ],
+    args = [
+        "$(location locators/id.ts)",
+        "bot.locators.id",
+        "$(location dist/locators/id.js)",
+    ],
+    stdout = "locators/id.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_name_shim",
+    srcs = [
+        "dist/locators/name.js",
+        "locators/name.ts",
+    ],
+    args = [
+        "$(location locators/name.ts)",
+        "bot.locators.name",
+        "$(location dist/locators/name.js)",
+    ],
+    stdout = "locators/name.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_classname_shim",
+    srcs = [
+        "dist/locators/classname.js",
+        "locators/classname.ts",
+    ],
+    args = [
+        "$(location locators/classname.ts)",
+        "bot.locators.className",
+        "$(location dist/locators/classname.js)",
+    ],
+    stdout = "locators/classname.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_tag_name_shim",
+    srcs = [
+        "dist/locators/tag_name.js",
+        "locators/tag_name.ts",
+    ],
+    args = [
+        "$(location locators/tag_name.ts)",
+        "bot.locators.tagName",
+        "$(location dist/locators/tag_name.js)",
+    ],
+    stdout = "locators/tag_name.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_link_text_shim",
+    srcs = [
+        "dist/locators/link_text.js",
+        "locators/link_text.ts",
+    ],
+    args = [
+        "$(location locators/link_text.ts)",
+        "bot.locators.linkText",
+        "$(location dist/locators/link_text.js)",
+    ],
+    stdout = "locators/link_text.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_partial_link_text_shim",
+    srcs = [
+        "dist/locators/link_text.js",
+        "locators/link_text.ts",
+    ],
+    args = [
+        "$(location locators/link_text.ts)",
+        "bot.locators.partialLinkText",
+        "$(location dist/locators/link_text.js)",
+    ],
+    stdout = "locators/partial_link_text.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_xpath_shim",
+    srcs = [
+        "dist/locators/xpath.js",
+        "locators/xpath.ts",
+    ],
+    args = [
+        "$(location locators/xpath.ts)",
+        "bot.locators.xpath",
+        "$(location dist/locators/xpath.js)",
+    ],
+    stdout = "locators/xpath.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_relative_shim",
+    srcs = [
+        "dist/locators/relative.js",
+        "locators/relative.ts",
+    ],
+    args = [
+        "$(location locators/relative.ts)",
+        "bot.locators.relative",
+        "$(location dist/locators/relative.js)",
+    ],
+    stdout = "locators/relative.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_locators_shim",
+    srcs = [
+        "dist/locators/locators.js",
+        "locators/locators.ts",
+    ],
+    args = [
+        "$(location locators/locators.ts)",
+        "bot.locators",
+        "$(location dist/locators/locators.js)",
+    ],
+    stdout = "locators/locators.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# inject.ts - Script injection utilities shim generation
+# Note: inject.ts is compiled as part of errors_ts
+# ----------------------------------------------------------------------------
+js_run_binary(
+    name = "generate_inject_shim",
+    srcs = [
+        "dist/inject.js",
+        "inject.ts",
+    ],
+    args = [
+        "$(location inject.ts)",
+        "bot.inject",
+        "$(location dist/inject.js)",
+    ],
+    stdout = "inject.js",
+    tool = ":shim_generator",
+)
+
+# ----------------------------------------------------------------------------
+# HTML5 modules - TypeScript to Closure shim generation
+# ----------------------------------------------------------------------------
+
+js_run_binary(
+    name = "generate_html5_shim",
+    srcs = [
+        "dist/html5/html5.js",
+        "html5/html5.ts",
+    ],
+    args = [
+        "$(location html5/html5.ts)",
+        "bot.html5",
+        "$(location dist/html5/html5.js)",
+    ],
+    stdout = "html5/html5_browser.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_appcache_shim",
+    srcs = [
+        "dist/html5/appcache.js",
+        "html5/appcache.ts",
+    ],
+    args = [
+        "$(location html5/appcache.ts)",
+        "bot.appcache",
+        "$(location dist/html5/appcache.js)",
+    ],
+    stdout = "html5/appcache.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_database_shim",
+    srcs = [
+        "dist/html5/database.js",
+        "html5/database.ts",
+    ],
+    args = [
+        "$(location html5/database.ts)",
+        "bot.storage.database",
+        "$(location dist/html5/database.js)",
+    ],
+    stdout = "html5/database.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_location_shim",
+    srcs = [
+        "dist/html5/location.js",
+        "html5/location.ts",
+    ],
+    args = [
+        "$(location html5/location.ts)",
+        "bot.geolocation",
+        "$(location dist/html5/location.js)",
+    ],
+    stdout = "html5/location.js",
+    tool = ":shim_generator",
+)
+
+js_run_binary(
+    name = "generate_storage_shim",
+    srcs = [
+        "dist/html5/storage.js",
+        "html5/storage.ts",
+    ],
+    args = [
+        "$(location html5/storage.ts)",
+        "bot.storage",
+        "$(location dist/html5/storage.js)",
+    ],
+    stdout = "html5/storage.js",
+    tool = ":shim_generator",
 )
